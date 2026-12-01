@@ -49,7 +49,7 @@ const mirror = lv => lv.map(room => room.map(r => r.split('').reverse().join('')
 const LEVELS = [L1, L2, mirror(L1), mirror(L2)];
 
 let state = 'title', lvIdx, lap, rooms, room, p, score, lives, tnt, power, bombs, fx, beam, dead, msg, msgT, rescued, best = K.best('copter');
-function title() { K.card({ title: 'COPTER PACK', text: 'A miner is trapped deep in the mine! Hold UP to fly, LASER to zap critters, and drop TNT next to striped walls to blast through, then get clear! Lava glows orange and is deadly. Your power runs down, so hurry.', best: best ? 'BEST ' + best : '', button: 'Fly down', onStart: start }); }
+function title() { K.card({ art: { src: '../art/copter-pack.jpg', w: 600, h: 600, band: [0.05, 0.55] }, title: 'COPTER PACK', text: 'A miner is trapped deep in the mine! Hold UP to fly, LASER to zap critters, and drop TNT next to striped walls to blast through, then get clear! Lava glows orange and is deadly. Your power runs down, so hurry.', best: best ? 'BEST ' + best : '', button: 'Fly down', onStart: start }); }
 function start() { score = 0; lives = 4; lvIdx = 0; lap = 0; loadLevel(); state = 'play'; hud(); }
 function loadLevel() {
   const src = LEVELS[lvIdx % LEVELS.length];

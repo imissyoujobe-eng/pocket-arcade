@@ -56,6 +56,7 @@ body { margin: 0; background: var(--space); color: var(--fg); font-family: var(-
 .overlay.dim { justify-content: center; gap: 14px; background: radial-gradient(ellipse at center, rgba(11,10,31,.45), rgba(11,10,31,.9)); }
 .title { margin: 0; font-family: var(--display); font-weight: 700; font-size: clamp(3.2rem, 17vw, 5rem); line-height: .85; letter-spacing: -.01em; color: var(--lime); text-shadow: 0 5px 0 #3d5a08, 0 0 30px rgba(182,240,60,.5); transform: rotate(-3deg); }
 .title span { display: block; color: var(--pink); text-shadow: 0 5px 0 #6a0f3d, 0 0 30px rgba(255,79,163,.5); transform: translateX(.4em); }
+.cov { display: block; margin: 0 auto; width: min(60vw, 30vh, 250px); height: auto; border-radius: 14px; box-shadow: 0 0 0 3px rgba(255,255,255,.2), 0 10px 28px rgba(0,0,0,.55); }
 .story { margin: 6px auto 0; max-width: 340px; font-size: .9rem; line-height: 1.4; opacity: .9; text-shadow: 0 2px 6px #000; }
 .picker { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 10px; align-items: center; padding: 14px; border-radius: 22px; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 /* phone on its side: title and story on the left, the player picker and PLAY on the right, so PLAY is on screen */
@@ -64,6 +65,7 @@ body { margin: 0; background: var(--space); color: var(--fg); font-family: var(-
   #select > div:first-child { max-width: 42%; }
   #select .title { font-size: clamp(2.2rem, 13vh, 3.6rem); }
   #select .story { font-size: .82rem; }
+  #select .cov { width: auto; height: min(52vh, 220px); }
   #select .picker { max-width: 340px; padding: 10px; gap: 6px; }
   #select .hint { display: none; }
 }
@@ -109,7 +111,7 @@ body { margin: 0; background: var(--space); color: var(--fg); font-family: var(-
 
   <div class="overlay" id="select">
     <div>
-      <h1 class="title">Junk<span>Planet</span></h1>
+      <h1 class="title">Junk<span>Planet</span></h1><img class="cov" src="../art/junk-planet.jpg" alt="Junk Planet" width="600" height="600" onload="this.previousElementSibling.hidden=true" onerror="this.remove()">
       <p class="story">Your rocket broke apart over a chain of floating junkyard islands. Find a rocket part on each of the 8 islands and blast home.</p>
     </div>
     <div class="picker">

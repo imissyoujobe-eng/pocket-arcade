@@ -37,7 +37,7 @@ function solidAt(x, wy) { const g = geo(Math.floor(wy / ROW)); return x < g.l ||
 
 let state = 'title', score, lives, fuel, dist, speed, objs, shots, parts, genUpTo, checkpoint, px, dead, fireT, level, jetT, best = K.best('fuelrun');
 function title() {
-  K.card({ title: 'FUEL RUN', text: 'Fly up the river. Shoot boats, choppers and bridges. Fly over FUEL tanks to fill up, and never touch the riverbank.', best: best ? 'BEST ' + best : '', button: 'Take off', onStart: start });
+  K.card({ art: { src: '../art/fuel-run.jpg', w: 600, h: 600, band: [0, 0.52] }, title: 'FUEL RUN', text: 'Fly up the river. Shoot boats, choppers and bridges. Fly over FUEL tanks to fill up, and never touch the riverbank.', best: best ? 'BEST ' + best : '', button: 'Take off', onStart: start });
 }
 function start() { score = 0; lives = 3; checkpoint = 0; respawn(); state = 'play'; hud(); }
 function respawn() {

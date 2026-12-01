@@ -19,7 +19,7 @@ K.hud(['score', 'strays']);
 K.pad({ dpad: '4', buttons: [{ id: 'a', label: 'ROPE' }] });
 const BREEDS = [{ n: 'brown', c: '#8a5a32', v: 1, pts: 10 }, { n: 'black', c: '#2a2420', v: 1.35, pts: 25 }, { n: 'spotted', c: '#f0e8dc', v: 1.15, pts: 50, weave: 1 }];
 let state = 'title', rider, herd, skulls, rope, dust, score, strays, spawnT, time, best = K.best('rodeo');
-function title() { K.card({ title: 'RODEO ROUNDUP', text: 'Steers are stampeding past! Ride up and down the lanes and throw your ROPE at the steer ahead of you. Steer around cow skulls or your horse stumbles. Let ' + MAXSTRAY + ' steers get away and the round is over.', best: best ? 'BEST ' + best : '', button: 'Yee-haw', onStart: start }); }
+function title() { K.card({ art: { src: '../art/rodeo-roundup.jpg', w: 600, h: 600, band: [0, 0.55] }, title: 'RODEO ROUNDUP', text: 'Steers are stampeding past! Ride up and down the lanes and throw your ROPE at the steer ahead of you. Steer around cow skulls or your horse stumbles. Let ' + MAXSTRAY + ' steers get away and the round is over.', best: best ? 'BEST ' + best : '', button: 'Yee-haw', onStart: start }); }
 function start() { rider = { lane: 1, y: LANES[1], x: 50, jump: 0 }; herd = []; skulls = []; rope = null; dust = []; score = 0; strays = 0; spawnT = 1; time = 0; state = 'play'; hud(); }
 function hud() { K.set('score', score); K.set('strays', 'STRAYS ' + '✕'.repeat(strays) + '·'.repeat(MAXSTRAY - strays)); }
 const pace = () => 1 + Math.min(1.5, time / 70);

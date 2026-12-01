@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Barnyard Brigade</title>
+<style>/* the stage is narrow sideways and the how-to is long: a smaller cover leaves the writing more room */
+html body.land #ko.k-cover{padding-left:calc(58dvh * var(--kc-ar) + 30px)}html body.land #ko>h1.k-art{top:21dvh;height:58dvh;left:14px}</style>
 </head>
 <body>
 <script src="../lib/kit.js"></script>
@@ -38,7 +40,7 @@ const NAMES = [['Sarge', 'Trotter', 'Butch', 'Hammer'], ['Billy', 'Nanny', 'Gruf
 let aimA = 0, meter = null, lastPow = null, cpuMeter = null;
 let state = 'title', renderer, scene, camera, stageEl, hudC, hx, terrain, heights, colors, water, units = [], turnTeam, idx, phase, weapon, ammo, shots = [], fx = [], wind, turnT, walkLeft, reticle, aiming, msg, msgT, level = 1, wins = K.best('barnyard-wins'), settleT, slowT = 0, killCam = null, camPos, camLook, tapPt = null, thinkT = 0, cpuPlan = null, boomLights = [], turnDir = { x: 1, z: 0 }, menuRects = [];
 
-function title() { K.card({ title: 'BARNYARD BRIGADE', text: 'Pigs versus goats, one move at a time, 20 seconds a turn. Walk your soldier with the joystick (a short way), press AIM (or tap the field) and turn with ◀ ▶ to point him. Guns fire straight on FIRE. For the bazooka, grenade and the big ones, FIRE starts the POWER meter bouncing and FIRE again stops it: more power flies farther, so judge the distance and the wind. Blasts hurt everyone nearby, more up close; a wounded soldier limps (shorter walk) or shakes (wobbly aim), and a blast can throw him into his buddy. Knock every goat out or into the pond to win.', best: wins ? 'WINS ' + wins : '', button: 'Battle!', onStart: () => { if (!renderer) setup(); start(); } }); }
+function title() { K.card({ art: { src: '../art/barnyard-brigade.jpg', w: 600, h: 600, band: [0, 0.5] }, title: 'BARNYARD BRIGADE', text: 'Pigs versus goats, one move at a time, 20 seconds a turn. Walk your soldier with the joystick (a short way), press AIM (or tap the field) and turn with ◀ ▶ to point him. Guns fire straight on FIRE. For the bazooka, grenade and the big ones, FIRE starts the POWER meter bouncing and FIRE again stops it: more power flies farther, so judge the distance and the wind. Blasts hurt everyone nearby, more up close; a wounded soldier limps (shorter walk) or shakes (wobbly aim), and a blast can throw him into his buddy. Knock every goat out or into the pond to win.', best: wins ? 'WINS ' + wins : '', button: 'Battle!', onStart: () => { if (!renderer) setup(); start(); } }); }
 
 // ---------- 3D setup ----------
 function setup() {

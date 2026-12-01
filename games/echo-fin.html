@@ -18,7 +18,7 @@ K.hud(['score', 'lives']);
 K.pad({ dpad: 'ud', buttons: [{ id: 'a', label: 'PING' }] });
 
 let state = 'title', d, y, vy, speed, walls, nextWall, squid, lives, score, ping, pingCd, shells, power, hurt, bubbles, best = K.best('echofin');
-function title() { K.card({ title: 'ECHO FIN', text: 'The water is dark. Tap PING to send out sonar and light up the gap in each wall of seahorses. Bump a wall and the giant squid behind you gets closer. Grab a glowing shell to turn the tables.', best: best ? 'BEST ' + best : '', button: 'Dive in', onStart: start }); }
+function title() { K.card({ art: { src: '../art/echo-fin.jpg', w: 600, h: 600, band: [0.03, 0.55] }, title: 'ECHO FIN', text: 'The water is dark. Tap PING to send out sonar and light up the gap in each wall of seahorses. Bump a wall and the giant squid behind you gets closer. Grab a glowing shell to turn the tables.', best: best ? 'BEST ' + best : '', button: 'Dive in', onStart: start }); }
 function start() {
   d = 0; y = 120; vy = 0; speed = 70; walls = []; nextWall = 220; squid = 120; lives = 3; score = 0; ping = 0; pingCd = 0; shells = []; power = 0; hurt = 0;
   bubbles = Array.from({ length: 30 }, () => ({ x: Math.random() * W, y: Math.random() * H, s: K.rnd(0.5, 2) }));

@@ -470,7 +470,7 @@ function drawHud() {
   if (msgT > 0) txt(msg, w / 2, h * 0.22, 22, '#fff', 'center');
   if (state === 'play' && P && !P.dead && P.inv > 1.6 && stage === 1 && score === 0) txt('FIRE LOCKS ON · GRENADES LOB OVER COVER', w / 2, h - 16, 8, 'rgba(255,255,255,.85)', 'center');
 }
-function title() { K.card({ title: 'BOOT CAMP BLITZ', text: 'Fight north through the jungle, desert and snow to the gate. The joystick runs your soldier. Hold FIRE to shoot: you lock onto the nearest enemy or bunker ahead. GRENADE lobs over sandbags and wrecks bunkers. Grab green crates for more grenades, and shoot red barrels to blow up whoever is near them.', best: best ? 'BEST ' + best.toLocaleString() : '', button: 'Deploy', onStart: newGame }); }
+function title() { K.card({ art: { src: '../art/boot-camp-blitz.jpg', w: 600, h: 600, band: [0.3, 0.86] }, title: 'BOOT CAMP BLITZ', text: 'Fight north through the jungle, desert and snow to the gate. The joystick runs your soldier. Hold FIRE to shoot: you lock onto the nearest enemy or bunker ahead. GRENADE lobs over sandbags and wrecks bunkers. Grab green crates for more grenades, and shoot red barrels to blow up whoever is near them.', best: best ? 'BEST ' + best.toLocaleString() : '', button: 'Deploy', onStart: newGame }); }
 setup(); TH = THEMES[0]; startStage(); state = 'title'; if (P) P.mesh.visible = true; title();
 K.run(update, () => {});
 window.bcbDebug = () => ({ state, stage, score, lives, nadesLeft, P: P && { x: P.x, z: P.z, dead: !!P.dead, inv: P.inv }, foes: foes.filter(f => !f.dead).length, objs: objs.length, goal: GOAL, target: target && (target.t || 'foe') });

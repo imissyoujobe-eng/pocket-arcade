@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kickflip City</title>
+<style>/* the stage is narrow sideways and the how-to is long: a smaller cover leaves the writing more room */
+html body.land #ko.k-cover{padding-left:calc(58dvh * var(--kc-ar) + 30px)}html body.land #ko>h1.k-art{top:21dvh;height:58dvh;left:14px}</style>
 </head>
 <body>
 <script src="../lib/kit.js"></script>
@@ -42,7 +44,7 @@ const TRICKS = {
   dr: { name: '360 FLIP', flip: 1, shove: 2, per: 0.36, pts: 400, names: ['360 FLIP', 'DOUBLE 360 FLIP', 'TRIPLE 360 FLIP'] }
 };
 let state = 'title', renderer, scene, camera, stageEl, hudC, hx, sk, skM, board, timeLeft, score, combo, comboPts, comboList, groundT, msg, msgT, letters, got, sparks = [], camPos, camLook, best = K.best('kickflip3d');
-function title() { K.card({ title: 'KICKFLIP CITY', text: 'Skate the park for 90 seconds. Hold ▶ or ◀ the way you are rolling to push. OLLIE to jump (big air off the half-pipe lips!). In the air, hold a direction and hold TRICK: ▲ kickflip, ▼ heelflip, ◀ ▶ spins, diagonals for varials, hardflips, 360 flips and backflips. Hold longer to keep spinning, 180, 360, 720… and let go before you land or you bail! Ollie onto the handrails to grind. Keep tricking for a big combo.', best: best ? 'BEST ' + best : '', button: 'Drop in', onStart: () => { if (!renderer) setup(); start(); } }); }
+function title() { K.card({ art: { src: '../art/kickflip-city.jpg', w: 600, h: 600, band: [0, 0.55] }, title: 'KICKFLIP CITY', text: 'Skate the park for 90 seconds. Hold ▶ or ◀ the way you are rolling to push. OLLIE to jump (big air off the half-pipe lips!). In the air, hold a direction and hold TRICK: ▲ kickflip, ▼ heelflip, ◀ ▶ spins, diagonals for varials, hardflips, 360 flips and backflips. Hold longer to keep spinning, 180, 360, 720… and let go before you land or you bail! Ollie onto the handrails to grind. Keep tricking for a big combo.', best: best ? 'BEST ' + best : '', button: 'Drop in', onStart: () => { if (!renderer) setup(); start(); } }); }
 
 // ---------- 3D setup ----------
 function setup() {
