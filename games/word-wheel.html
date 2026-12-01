@@ -55,6 +55,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1b2140; col
   background: rgba(10,14,30,.66); backdrop-filter: blur(3px); text-align: center; }
 #ov[hidden] { display: none; }
 #ov h1 { margin: 0; font: 400 clamp(30px, 10vw, 54px) Bungee, Impact, sans-serif; color: var(--acc2); text-shadow: 0 4px 0 rgba(0,0,0,.3); line-height: 1.05; }
+#ov .cov { display: block; width: min(56vw, 30vh, 240px); height: auto; border-radius: 14px; }
 #ov p { margin: 0; max-width: 34ch; line-height: 1.5; font-size: 16px; }
 #ov .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .big { all: unset; box-sizing: border-box; padding: 13px 30px; min-height: 48px; border-radius: 999px; background: linear-gradient(180deg, var(--acc2), var(--acc)); color: #fff;
@@ -197,19 +198,34 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1b2140; col
     L = LV[st.level]; cells = new Map(); words = [];
     L.p.forEach(([w, x, y, d], i) => { const ks = []; for (let k = 0; k < w.length; k++) { const cx = x + (d ? 0 : k), cy = y + (d ? k : 0), key = cx + ',' + cy; ks.push(key);
       if (!cells.has(key)) cells.set(key, { x: cx, y: cy, ch: w[k], on: false, hint: false }); } words.push({ w, ks, found: false }); });
-    for (const w of words) if (st.found.includes(w.w)) { w.found = true; for (const k of w.ks) cells.get(k).on = true; }
+    for (const w of words) if (st.found.includes(w.w)) w.found = true;
     for (const k of st.hints) if (cells.has(k)) cells.get(k).hint = true;
+    sweep(); for (const w of words) if (w.found) for (const k of w.ks) cells.get(k).on = true;
     letters = L.l.split(''); order = letters.map((_, i) => i);
     const S = scene(st.level);
     $('lvl').innerHTML = '<b>LEVEL ' + (st.level + 1) + '</b><small>' + S.name + ' · ' + (st.level % 20 + 1) + '/20</small>';
     $('coins').textContent = st.coins; $('bcount').textContent = st.bonus.length;
     paint(); layout();
+    // a saved level whose crossword is already full (closed mid-finish, or an older version that got stuck) finishes itself
+    if (words.every(x => x.found)) { busy = true; setTimeout(complete, 700); }
+  }
+  // A word whose squares are all filled in by other words (PUN inside PUNT) counts as found, so a full crossword always finishes.
+  function sweep() {
+    const full = k => cells.get(k).hint || words.some(x => x.found && x.ks.includes(k));
+    for (let again = true; again; ) { again = false; for (const x of words) if (!x.found && x.ks.every(full)) { x.found = true; if (!st.found.includes(x.w)) st.found.push(x.w); again = true; } }
   }
   // sizes: the crossword fills its area, the wheel takes what's left at the bottom
   function layout() {
     if (!L) return;
-    const land = innerWidth > innerHeight && innerHeight <= 620, gw = $('gridWrap').getBoundingClientRect(), bw = $('bottom').getBoundingClientRect().width;
+    const land = innerWidth > innerHeight && innerHeight <= 620;
     // leave room for the button stacks on both sides of the wheel
+    // the arcade page draws its ARCADE button over the game: sit the top bar just below it (or beside it, phone sideways)
+    const app = $('app'), top = $('top'); app.style.paddingTop = ''; top.style.paddingLeft = '';
+    try { const b = parent !== window && parent.document.getElementById('close'), f = window.frameElement;
+      if (b && f) { const br = b.getBoundingClientRect(), fr = f.getBoundingClientRect(), tr = top.getBoundingClientRect();
+        if (br.width && br.bottom - fr.top > tr.top - 4 && br.top - fr.top < tr.bottom) {
+          if (land) top.style.paddingLeft = Math.ceil(br.right - fr.left + 10 - tr.left) + 'px'; else app.style.paddingTop = Math.ceil(br.bottom - fr.top + 8) + 'px'; } } } catch (e) {}
+    const gw = $('gridWrap').getBoundingClientRect(), bw = $('bottom').getBoundingClientRect().width;
     const wheelD = Math.max(150, land ? Math.min(innerHeight - 130, bw - 150, 300) : Math.min(bw - 150, innerHeight * 0.34, 300));
     const wheel = $('wheel'); wheel.style.width = wheel.style.height = wheelD + 'px';
     const lb = $('leftBtns'), rb = $('rightBtns'); lb.style.left = 'calc(50% - ' + (wheelD / 2 + 70) + 'px)'; rb.style.left = 'calc(50% + ' + (wheelD / 2 + 14) + 'px)';
@@ -288,7 +304,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1b2140; col
   }
   function later() { setTimeout(() => { if (!dragging) { sel = []; updSel(); } }, 520); }
   function found(w) {
-    w.found = true; st.found.push(w.w); save();
+    w.found = true; if (!st.found.includes(w.w)) st.found.push(w.w); sweep(); save();
     // the letters fly from the word box into their squares
     const src = $('word').getBoundingClientRect();
     w.ks.forEach((k, j) => {
@@ -298,7 +314,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1b2140; col
       setTimeout(() => { f.remove(); c.on = true; c.el.className = 'cell on pop'; c.el.textContent = c.ch; }, 380 + j * 60);
     });
     tune([523, 659, 784].slice(0, 2 + (w.w.length > 4)), 0.08, { vol: 0.06 });
-    if (words.every(x => x.found)) { busy = true; setTimeout(complete, 900 + w.ks.length * 60); }
+    if (!busy && words.every(x => x.found)) { busy = true; setTimeout(complete, 900 + w.ks.length * 60); }
   }
   function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 900); }
   function flyStar() {
@@ -319,7 +335,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1b2140; col
     $('coins').textContent = st.coins; tone(988, 0.15, { vol: 0.05 });
     // a word whose letters are all showing counts as found
     for (const x of words) if (!x.found && x.ks.every(k => cells.get(k).on || cells.get(k).hint)) found(x);
-    save();
+    sweep(); save(); if (!busy && words.every(x => x.found)) { busy = true; setTimeout(complete, 900); }
   };
   // ---------------------------------------------------------------- bonus words list
   $('bonus').onclick = () => {
@@ -331,14 +347,15 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1b2140; col
   const PRAISE = ['GREAT!', 'BRILLIANT!', 'SPLENDID!', 'AWESOME!', 'SUPERB!', 'NICE ONE!', 'WONDERFUL!', 'FANTASTIC!'];
   function complete() {
     const n = st.level + 1, chEnd = n % 20 === 0, used = st.hints.length, earn = 10 + (used ? 0 : 5) + (chEnd ? 50 : 0);
-    st.coins += earn; record(n);
+    if (st.paid !== n) { st.coins += earn; record(n); st.paid = n; }
+    $('coins').textContent = st.coins;
     tune([523, 659, 784, 1047, 1319], 0.1, { vol: 0.06 });
     const ov = $('ov'), last = n >= LV.length;
     ov.innerHTML = '<h1>' + (last ? 'YOU DID IT!' : chEnd ? 'CHAPTER DONE!' : PRAISE[n % PRAISE.length]) + '</h1><p>' +
       (last ? 'Every one of the ' + LV.length + ' levels is finished. Amazing!' : chEnd ? 'You finished ' + scene(st.level).name + '. Next up: ' + scene(n).name + '!' : 'Level ' + n + ' done.') +
       '</p><div class="pill"><span class="coin"></span>+' + earn + (used ? '' : ' (no hints bonus)') + '</div><div class="row"><button class="big" id="nx">' + (last ? 'PLAY AGAIN' : 'NEXT LEVEL') + '</button></div>';
     ov.hidden = false; $('nx').focus();
-    $('nx').onclick = () => { st.level = last ? 0 : n; st.found = []; st.bonus = []; st.hints = []; save(); ov.hidden = true; busy = false; setup(); };
+    $('nx').onclick = () => { st.level = last ? 0 : n; if (last) st.paid = 0; st.found = []; st.bonus = []; st.hints = []; save(); ov.hidden = true; busy = false; setup(); };
     save();
   }
 
@@ -350,7 +367,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1b2140; col
     $('load').remove();
     if (st.level === 0 && !st.found.length && !localStorage.getItem('ww-seen')) {
       try { localStorage.setItem('ww-seen', '1'); } catch (e) {}
-      const ov = $('ov'); ov.innerHTML = '<h1>WORD WHEEL</h1><p>Slide your finger across the letters on the wheel to spell words, then let go. Every word fills in part of the crossword. Extra real words are bonus words worth coins.</p><p>Stuck? Tap the arrows to shuffle, or the light bulb to show a letter.</p><div class="row"><button class="big" id="go">PLAY</button></div>';
+      const ov = $('ov'); ov.innerHTML = '<h1>WORD WHEEL</h1><img class="cov" src="../art/word-wheel.jpg" alt="Word Wheel" width="600" height="600" onload="this.previousElementSibling.hidden=true" onerror="this.remove()"><p>Slide your finger across the letters on the wheel to spell words, then let go. Every word fills in part of the crossword. Extra real words are bonus words worth coins.</p><p>Stuck? Tap the arrows to shuffle, or the light bulb to show a letter.</p><div class="row"><button class="big" id="go">PLAY</button></div>';
       ov.hidden = false; $('go').onclick = () => { ov.hidden = true; tone(660, 0.1, { vol: 0.04 }); }; $('go').focus();
     }
   }).catch(() => { $('load').textContent = 'Could not load the word list. Check your connection and reopen the game.'; });

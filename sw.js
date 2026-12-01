@@ -63,6 +63,7 @@ const FILES = [
  "./art/tread-storm.jpg",
  "./art/vine-kings.jpg",
  "./art/word-clash.jpg",
+ "./art/word-wheel.jpg",
  "./games.js",
  "./games/aero-assault.html",
  "./games/agent-zero.html",
