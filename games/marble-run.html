@@ -68,7 +68,7 @@ const COURSES = [
 let state = 'title', score, ci, map, rows, cols, ball, enemy, timeLeft, check, camX, camY, fallT, msg, msgT, best = K.best('marblerun');
 const tile = (gx, gy) => (gy < 0 || gy >= rows || gx < 0 || gx >= cols) ? '.' : map[gy][gx];
 function iso(x, y, z) { return { x: (x - y) * 15 + W / 2 - camX, y: (x + y) * 7.5 - (z || 0) + 60 - camY }; }
-function title() { K.card({ title: 'MARBLE RUN', text: 'Roll the marble with the arrows (or drag the way you want to roll). Reach the green goal before the clock runs out. Slopes push you, edges drop you, and the black marble shoves you around. Leftover time carries into the next course.', best: best ? 'BEST ' + best : '', button: 'Roll', onStart: start }); }
+function title() { K.card({ art: { src: '../art/marble-run.jpg', w: 600, h: 600, band: [0.07, 0.62] }, title: 'MARBLE RUN', text: 'Roll the marble with the arrows (or drag the way you want to roll). Reach the green goal before the clock runs out. Slopes push you, edges drop you, and the black marble shoves you around. Leftover time carries into the next course.', best: best ? 'BEST ' + best : '', button: 'Roll', onStart: start }); }
 function start() { score = 0; ci = 0; timeLeft = 0; load(); state = 'play'; }
 function load() {
   const C = COURSES[ci]; map = C.map; rows = map.length; cols = map[0].length; timeLeft += C.time;

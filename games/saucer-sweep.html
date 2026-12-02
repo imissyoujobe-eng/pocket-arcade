@@ -18,7 +18,7 @@ K.hud(['score', 'wave', 'lives']);
 K.pad({ dpad: '4', buttons: [{ id: 'a', label: 'ZAP' }] });
 
 let state = 'title', ship, cannons, beams, parts, wave, score, lives, heat, dead, best = K.best('saucer'), msgT, stars;
-function title() { K.card({ title: 'SAUCER SWEEP', text: 'Fly your saucer over the plains and ZAP the ground cannons below. When a cannon\'s red sight finds you, slide out of the way before it fires. Too much zapping overheats your gun.', best: best ? 'BEST ' + best : '', button: 'Launch', onStart: start }); }
+function title() { K.card({ art: { src: '../art/saucer-sweep.jpg', w: 600, h: 600, band: [0.03, 0.56] }, title: 'SAUCER SWEEP', text: 'Fly your saucer over the plains and ZAP the ground cannons below. When a cannon\'s red sight finds you, slide out of the way before it fires. Too much zapping overheats your gun.', best: best ? 'BEST ' + best : '', button: 'Launch', onStart: start }); }
 function start() { score = 0; lives = 4; wave = 0; parts = []; stars = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random() * 230, b: Math.random() })); newWave(); state = 'play'; hud(); }
 function newWave() {
   ship = { x: W / 2, y: 90, vx: 0, vy: 0 }; beams = []; heat = 0; dead = 0; msgT = 1.8;

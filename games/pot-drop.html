@@ -22,7 +22,7 @@ const TYPES = [
   { n: 'Beetles', c: '#1f6b5a', v: 24, pts: 30 }, { n: 'Worms', c: '#ff8fa8', v: 34, pts: 40 }
 ];
 let state = 'title', px, pots, bugs, parts, wave, toSpawn, spawnT, score, house, best = K.best('potdrop'), msgT;
-function title() { K.card({ title: 'POT DROP', text: 'Bugs are climbing your building! Slide along the ledge and DROP flowerpots on them. Tap a column to run there and drop. Six bugs get inside and the house is lost.', best: best ? 'BEST ' + best : '', button: 'Defend', onStart: start }); }
+function title() { K.card({ art: { src: '../art/pot-drop.jpg', w: 600, h: 600, band: [0.05, 0.58] }, title: 'POT DROP', text: 'Bugs are climbing your building! Slide along the ledge and DROP flowerpots on them. Tap a column to run there and drop. Six bugs get inside and the house is lost.', best: best ? 'BEST ' + best : '', button: 'Defend', onStart: start }); }
 function start() { px = W / 2; pots = []; bugs = []; parts = []; wave = 0; score = 0; house = 6; newWave(); state = 'play'; hud(); }
 function newWave() { toSpawn = 14 + wave * 3; spawnT = 1.5; msgT = 2; }
 function hud() { K.set('score', score); K.set('wave', 'WAVE ' + (wave + 1)); K.set('house', '⌂'.repeat(Math.max(0, house))); }

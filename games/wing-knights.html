@@ -34,7 +34,7 @@ const TIERS = [
   { name: 'DARK LORD', col: '#4a7aff', pts: 1500, spd: 100, flap: 0.32, aim: -20 },
 ];
 let state = 'title', score, lives, wave, me, foes, eggs, parts, pops, ptero, waveT, eggChain, nextLife, msg, msgT, best = K.best('wingknights'), flapAnim;
-function title() { K.card({ title: 'WING KNIGHTS', text: 'Tap FLAP to fly (tap faster to climb), ◀ ▶ to steer. The screen wraps around the sides. Crash into enemy riders: whoever is HIGHER wins. Beaten riders drop eggs, so grab them before they hatch into new riders. Stay out of the lava! If a wave drags on, a flying beast comes hunting.', best: best ? 'BEST ' + best : '', button: 'Take Flight', onStart: start }); }
+function title() { K.card({ art: { src: '../art/wing-knights.jpg', w: 600, h: 600, band: [0, 0.54] }, title: 'WING KNIGHTS', text: 'Tap FLAP to fly (tap faster to climb), ◀ ▶ to steer. The screen wraps around the sides. Crash into enemy riders: whoever is HIGHER wins. Beaten riders drop eggs, so grab them before they hatch into new riders. Stay out of the lava! If a wave drags on, a flying beast comes hunting.', best: best ? 'BEST ' + best : '', button: 'Take Flight', onStart: start }); }
 function start() { layout(); score = 0; lives = 4; wave = 0; nextLife = 20000; parts = []; pops = []; me = rider(SPAWNS[3].x, 284, null); me.inv = 2; nextWave(); state = 'play'; }
 function rider(x, y, tier) { return { x, y, vx: 0, vy: 0, face: 1, ground: null, tier, flapT: 0, think: K.rnd(0, 1), inv: 0, wing: 0, tx: x }; }
 function nextWave() {
