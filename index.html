@@ -54,6 +54,8 @@ main{max-width:1100px;margin:0 auto;padding:0 16px 40px;display:grid;grid-templa
 .close{position:absolute;top:calc(env(safe-area-inset-top,0px) + 6px);left:50%;transform:translateX(-50%);min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(18,13,38,.55);color:#fff;font-family:var(--display);font-size:12px;cursor:pointer;opacity:.75;backdrop-filter:blur(4px)}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 28px}
 footer a{color:var(--muted)}
+footer .more{margin:0 0 10px;font-size:13px}
+footer .more a{color:var(--ink)}
 @media (orientation:landscape) and (max-height:560px){.close{left:calc(env(safe-area-inset-left,0px) + 12px);transform:none}}
 /* My Scores: records kept on this phone */
 .mys{margin-top:14px;font-family:var(--display);font-size:15px;padding:10px 18px;min-height:44px;border-radius:999px;border:0;background:var(--racing);color:#1a1200;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.35)}
@@ -108,7 +110,7 @@ footer button.lnk{background:none;border:0;padding:0;font:inherit;color:var(--mu
 <nav class="chips" id="chips" aria-label="Filter games"></nav>
 <p class="count" id="count"></p>
 <main id="grid"></main>
-<footer>by James McGuire · <a href="privacy.html">Privacy policy</a> · <a id="fb" href="mailto:mcguirepixelart@gmail.com?subject=Joystik%20Original%20Arcade%20feedback">Send feedback</a> · <button class="lnk" id="tourbtn" type="button">How it works</button></footer>
+<footer><p class="more">More free apps by us: <a href="https://play.google.com/store/apps/details?id=com.mcguire.studybuddy" target="_blank" rel="noopener">📚 Study 4 A+ Buddy</a> · <a href="https://play.google.com/store/apps/developer?id=James+Timothy+McGuire" target="_blank" rel="noopener">See all our apps on Google Play</a></p>by James McGuire · <a href="privacy.html">Privacy policy</a> · <a id="fb" href="mailto:mcguirepixelart@gmail.com?subject=Joystik%20Original%20Arcade%20feedback">Send feedback</a> · <button class="lnk" id="tourbtn" type="button">How it works</button></footer>
 
 <div id="scores" role="dialog" aria-modal="true" aria-labelledby="sct" hidden>
   <div class="sc-in">
