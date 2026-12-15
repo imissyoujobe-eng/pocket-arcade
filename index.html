@@ -190,7 +190,24 @@ footer button.lnk{background:none;border:0;padding:0;font:inherit;color:var(--mu
     history.pushState({game:id},'','#'+id);
     setTimeout(function(){try{frame.contentWindow.focus()}catch(e){}},300);
   }
-  function shut(){player.classList.remove('on');go(frame,'about:blank')}
+  function shut(){player.classList.remove('on');go(frame,'about:blank');if(pending){pending=false;render()}fresh()}
+  // the menu stays open for days in the installed app, so it would keep showing the game list it started with (new
+  // covers and games would show inside the games but not on these tiles). Re-read the list when a game closes and
+  // when the app comes back to the front, and redraw the tiles if it changed.
+  var listSig=JSON.stringify([games,total]), freshAt=0;
+  function fresh(){
+    if(Date.now()-freshAt<20000||!window.fetch)return;freshAt=Date.now();
+    fetch('games.js',{cache:'no-cache'}).then(function(r){return r.ok?r.text():Promise.reject()}).then(function(t){
+      var w={};new Function('window',t)(w);
+      if(!w.ARCADE_GAMES||!w.ARCADE_GAMES.length)return;
+      var sig=JSON.stringify([w.ARCADE_GAMES,w.ARCADE_TOTAL]);if(sig===listSig)return;
+      listSig=sig;games=window.ARCADE_GAMES=w.ARCADE_GAMES;total=window.ARCADE_TOTAL=w.ARCADE_TOTAL;
+      if(!player.classList.contains('on')){var y=scrollY;render();scrollTo(0,y)}else pending=true;
+    }).catch(function(){});
+  }
+  var pending=false;
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)fresh()});
+  window.addEventListener('pageshow',function(e){if(e.persisted)fresh()});
   // swap the game frame's page without adding a step to the phone's back-button history
   function go(f,url){try{f.contentWindow.location.replace(url)}catch(e){f.src=url}}
   document.getElementById('close').onclick=function(){history.state&&history.state.game?history.back():shut()};
