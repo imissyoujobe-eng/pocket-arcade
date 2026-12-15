@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Lunchbox Laser</title>
+<title>Lunchbox Lasers</title>
 </head>
 <body>
 <script src="../lib/kit.js"></script>
 <script src="../lib/art.js"></script>
 <script>
-// Lunchbox Laser: waves of runaway snacks, each wave flies its own pattern. Clear them before your energy runs out.
+// Lunchbox Lasers: waves of runaway snacks, each wave flies its own pattern. Clear them before your energy runs out.
 K.theme({ bg: '#1a0f2e', ink: '#fff4f8', accent: '#ff5fa2', accentInk: '#2a0016' });
 let W = 240; const H = 360, PY = 334;
 K.screen(W, H);
@@ -24,7 +24,7 @@ const SNACKS = [
 let state = 'title', score, lives, wave, kind, enemies, shots, crumbs, parts, px, energy, t, dead, fireT, nextLife, banner, best = K.best('lunchbox');
 const stars = Array.from({ length: 110 }, () => ({ x: Math.random(), y: Math.random() * H, s: Math.random() * 1.2 + 0.3 }));
 
-function title() { K.card({ art: { src: '../art/lunchbox-laser.jpg', w: 600, h: 600, band: [0.03, 0.6] }, title: 'LUNCHBOX LASER', text: 'The snacks escaped! Each wave flies a new pattern. Blast them all before your energy bar runs out. Watch for falling crumbs.', best: best ? 'BEST ' + best : '', button: 'Play', onStart: start }); }
+function title() { K.card({ art: { src: '../art/lunchbox-laser.jpg', w: 600, h: 600, band: [0.03, 0.6] }, title: 'LUNCHBOX LASERS', text: 'The snacks escaped! Each wave flies a new pattern. Blast them all before your energy bar runs out. Watch for falling crumbs.', best: best ? 'BEST ' + best : '', button: 'Play', onStart: start }); }
 function start() { score = 0; lives = 3; wave = 0; nextLife = 10000; px = W / 2; parts = []; newWave(); state = 'play'; hud(); }
 function hud() { K.set('score', score); K.set('wave', 'WAVE ' + (wave + 1)); K.set('lives', '▲'.repeat(Math.max(0, lives))); }
 function newWave() {
