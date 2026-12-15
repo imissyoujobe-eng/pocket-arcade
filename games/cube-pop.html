@@ -26,7 +26,7 @@ function levelSpec(n) {
   if (n >= 6) g.push({ k: 'special', need: 2 + Math.floor(n / 4) });
   return { nc, mv, g, crates };
 }
-function title() { K.card({ title: 'CUBE POP', text: 'Tap 2 or more touching cubes of the same color to pop them. Pop 5+ for a ROCKET, 7+ for a BOMB, 9+ for a RAINBOW ball that clears every cube of one color. Tap a special to set it off. Wooden crates break when you pop cubes next to them. Reach the goals at the top before your moves run out!', best: best ? 'BEST ' + best : '', button: 'Level ' + unlocked, onStart: () => { score = 0; startLevel(unlocked); } }); }
+function title() { K.card({ art: { src: '../art/cube-pop.jpg', w: 600, h: 600, band: [0.25, 0.7] }, title: 'CUBE POP', text: 'Tap 2 or more touching cubes of the same color to pop them. Pop 5+ for a ROCKET, 7+ for a BOMB, 9+ for a RAINBOW ball that clears every cube of one color. Tap a special to set it off. Wooden crates break when you pop cubes next to them. Reach the goals at the top before your moves run out!', best: best ? 'BEST ' + best : '', button: 'Level ' + unlocked, onStart: () => { score = 0; startLevel(unlocked); } }); }
 function rnd() { return { c: K.ri(0, nColors - 1), y: 0 }; }
 function startLevel(n) {
   level = n; const L = levelSpec(n - 1); nColors = L.nc; moves = L.mv; goals = L.g.map(x => ({ ...x, have: 0 })); fx = []; pops = []; busy = 0; cursor = { x: 3, y: 4 }; celebrate = 0;
