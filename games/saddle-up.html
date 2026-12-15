@@ -45,7 +45,7 @@ const LANDS = [
 ];
 
 let state = 'title', li, w, p, cam, ents, items, fx, score, lives, timeLeft, big, dino, deadT, winT, msg, msgT, stars, starsTotal, mid, best = K.best('saddleup');
-function title() { K.card({ title: 'SADDLE UP', text: 'Bonk the spotted egg block to hatch a dino buddy, then jump on its back! While riding, CHOMP gobbles enemies in front of you, even spiky ones, and you can stomp anything. Tap JUMP again in mid-air for one extra jump. If you get hit, your dino runs off, so catch it again!', best: best ? 'BEST ' + best : '', button: 'Ride on', onStart: () => { li = 0; score = 0; lives = 4; big = false; stars = 0; starsTotal = 0; mid = false; load(); state = 'play'; } }); }
+function title() { K.card({ art: { src: '../art/saddle-up.jpg', w: 600, h: 600, band: [0.03, 0.58] }, title: 'SADDLE UP', text: 'Bonk the spotted egg block to hatch a dino buddy, then jump on its back! While riding, CHOMP gobbles enemies in front of you, even spiky ones, and you can stomp anything. Tap JUMP again in mid-air for one extra jump. If you get hit, your dino runs off, so catch it again!', best: best ? 'BEST ' + best : '', button: 'Ride on', onStart: () => { li = 0; score = 0; lives = 4; big = false; stars = 0; starsTotal = 0; mid = false; load(); state = 'play'; } }); }
 function load() {
   const L = LANDS[li];
   const chunks = L.chunks.map(k => k === 'river' && L.lava ? CH.river.map(r => r.replace(/~/g, 'L')) : CH[k]);

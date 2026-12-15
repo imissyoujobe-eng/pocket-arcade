@@ -19,7 +19,7 @@ K.pad({ dpad: '4', buttons: [{ id: 'b', label: 'GRAB' }, { id: 'a', label: 'SPIN
 const RUNS = [{ n: 'Bunny Ridge', len: 3000, time: 50 }, { n: 'Pine Chute', len: 3600, time: 55 }, { n: 'Summit Drop', len: 4200, time: 60 }];
 
 let state = 'title', run, total, things, me, timeLeft, runScore, trail, msg, msgT, combo, parts, best = K.best('powderpeak'), flakes;
-function title() { K.card({ title: 'POWDER PEAK', text: 'Ride your sled down the mountain! Steer with ◀ ▶, lean forward with ▼ for speed, dig your boots in with ▲ to brake. Hit a blue kicker to fly. In the air, hold SPIN and press ◀ or ▶ to spin the sled, or hold GRAB to grab the sides (hold it longer for a SUPERMAN off the sled). Let go and land straight or you wipe out! Slide the rails and pass between flags for extra time.', best: best ? 'BEST ' + best : '', button: 'Push off', onStart: () => { run = 0; total = 0; startRun(); } }); }
+function title() { K.card({ art: { src: '../art/powder-peak.jpg', w: 600, h: 600, band: [0.02, 0.5] }, title: 'POWDER PEAK', text: 'Ride your sled down the mountain! Steer with ◀ ▶, lean forward with ▼ for speed, dig your boots in with ▲ to brake. Hit a blue kicker to fly. In the air, hold SPIN and press ◀ or ▶ to spin the sled, or hold GRAB to grab the sides (hold it longer for a SUPERMAN off the sled). Let go and land straight or you wipe out! Slide the rails and pass between flags for extra time.', best: best ? 'BEST ' + best : '', button: 'Push off', onStart: () => { run = 0; total = 0; startRun(); } }); }
 function rng(seed) { let s = seed; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
 function build(r) {
   const R = rng(7 + r * 101), L = RUNS[r].len, list = [];

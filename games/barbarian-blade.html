@@ -39,7 +39,7 @@ const STAGES = [
 const WEAP = { sword: { n: 'SWORD', reach: 22, dmg: 1 }, axe: { n: 'AXE', reach: 28, dmg: 2 }, fire: { n: 'FIRE SWORD', reach: 22, dmg: 1, shot: true } };
 let state = 'title', si, w, p, cam, foes, items, shots, eshots, fx, score, lives, hp, weap, shield, swingT, deadT, msg, msgT, boss, best = K.best('barbarianblade');
 function newGame() { si = 0; score = 0; lives = 3; weap = 'sword'; shield = 0; load(); state = 'play'; }
-function title() { K.card({ title: 'BARBARIAN BLADE', text: 'SWING your blade at anything that moves. Press ▼ + SWING in the air for a downward stab. Grab weapons: axe (longer, harder), fire sword (shoots flame). The shield halves damage for a while. Hearts heal. Watch out for lava and spikes, then slay the guardian of each realm. Keyboard: Z jump, X swing.', best: best ? 'BEST ' + best : '', button: 'Draw Sword', onStart: newGame }); }
+function title() { K.card({ art: { src: '../art/barbarian-blade.jpg', w: 600, h: 600, band: [0.02, 0.55] }, title: 'BARBARIAN BLADE', text: 'SWING your blade at anything that moves. Press ▼ + SWING in the air for a downward stab. Grab weapons: axe (longer, harder), fire sword (shoots flame). The shield halves damage for a while. Hearts heal. Watch out for lava and spikes, then slay the guardian of each realm. Keyboard: Z jump, X swing.', best: best ? 'BEST ' + best : '', button: 'Draw Sword', onStart: newGame }); }
 function load() {
   const S = STAGES[si]; w = P.world(P.join(S.chunks.map(k => CH[k]))); P.SOLID = '#'; P.ONEWAY = '='; P.HURT = '^L';
   foes = []; items = []; shots = []; eshots = []; fx = []; cam = { x: 0, y: 0 }; boss = null; msg = 'REALM ' + (si + 1) + ': ' + S.n.toUpperCase(); msgT = 2;

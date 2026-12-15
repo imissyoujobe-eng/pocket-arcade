@@ -24,7 +24,7 @@ for (let i = 10; i < segs.length; i += 9) { segs[i].signs.push({ x: (i % 18 ? -1
 const segAt = z => segs[Math.floor(((z % LEN) + LEN) % LEN / SEG)];
 
 let state = 'title', mode, pos, v, px, gear, laps, lapT, raceT, qualTime, grid, cars, crashT, msg, msgT, best = K.best('apexgp'), steerVis = 0, sky = 0;
-function title() { K.card({ title: 'APEX GRAND PRIX', text: 'Hold GAS, BRAKE for the corners and steer with ◀ ▶. Press ▲ for HIGH gear once you are moving fast, ▼ for LOW. First run a qualifying lap: the faster you go, the better you start. Then race 3 laps and beat the field. Stay off the grass and away from the signs!', best: best ? 'BEST LAP ' + (best / 100).toFixed(2) + 's' : '', button: 'Qualify', onStart: startQual }); }
+function title() { K.card({ art: { src: '../art/apex-grand-prix.jpg', w: 600, h: 600, band: [0.02, 0.55] }, title: 'APEX GRAND PRIX', text: 'Hold GAS, BRAKE for the corners and steer with ◀ ▶. Press ▲ for HIGH gear once you are moving fast, ▼ for LOW. First run a qualifying lap: the faster you go, the better you start. Then race 3 laps and beat the field. Stay off the grass and away from the signs!', best: best ? 'BEST LAP ' + (best / 100).toFixed(2) + 's' : '', button: 'Qualify', onStart: startQual }); }
 function reset() { pos = 0; v = 0; px = 0; gear = 0; lapT = 0; crashT = 0; }
 function startQual() { reset(); mode = 'qual'; cars = []; laps = 0; raceT = -3; say('QUALIFYING LAP', 2); state = 'play'; }
 function startRace() {

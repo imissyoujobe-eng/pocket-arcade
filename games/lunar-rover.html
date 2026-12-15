@@ -25,7 +25,7 @@ const POSTLEN = 1400;
 function gy(wx) { return GB + 16 * Math.sin(wx / 95) + 7 * Math.sin(wx / 41 + 1.3) + 2.5 * Math.sin(wx / 13 + 0.4); }
 const sx2w = sx => sx + dist;          // screen x -> world x
 const groundAt = sx => gy(sx2w(sx));
-function title() { K.card({ title: 'LUNAR ROVER', text: '◀ ▶ slow down or speed up. JUMP over craters and boulders on the bumpy moon. FIRE lobs a cannon shell ahead in an arc and shoots straight up at the saucers. Reach checkpoint Z!', best: best ? 'BEST ' + best : '', button: 'Drive', onStart: start }); }
+function title() { K.card({ art: { src: '../art/lunar-rover.jpg', w: 600, h: 600, band: [0.03, 0.55] }, title: 'LUNAR ROVER', text: '◀ ▶ slow down or speed up. JUMP over craters and boulders on the bumpy moon. FIRE lobs a cannon shell ahead in an arc and shoots straight up at the saucers. Reach checkpoint Z!', best: best ? 'BEST ' + best : '', button: 'Drive', onStart: start }); }
 function start() { score = 0; lives = 3; dist = 0; speed = 70; post = 0; car = { x: 60, y: 0, vy: 0, air: false, tilt: 0 }; car.y = groundAt(car.x); shots = []; foes = []; bombs = []; obs = []; parts = []; nextSpawn = 220; nextFoe = 4; invul = 1.5; state = 'play'; }
 function boom(x, y, c, n) { for (let i = 0; i < (n || 12); i++) parts.push({ x, y, vx: K.rnd(-70, 70), vy: K.rnd(-100, 10), t: K.rnd(0.4, 0.9), c }); }
 function die() {
