@@ -19,7 +19,7 @@ K.hud(['score', 'city', 'hp']);
 K.pad({ dpad: '4', buttons: [{ id: 'b', label: 'JUMP' }, { id: 'a', label: 'PUNCH' }] });
 
 let state = 'title', score, hp, city, me, ape, blds, foes, shots, people, runners, parts, pops, spawnT, best = K.best('citysmash'), shake, msg, msgT, apeScore;
-function title() { K.card({ title: 'CITY SMASH', text: '◀ ▶ walk. Walk into a tower and press ▲ ▼ to climb it. PUNCH smashes windows, soldiers, tanks and choppers. JUMP leaps. Punch the people waving from the windows to grab a snack and heal, and stomp the ones running in the street. Watch out for Kong-a-Long, the giant ape who wrecks the city too, and punch him if he gets in your way. Knock down every tower to wreck the city!', best: best ? 'BEST ' + best : '', button: 'Rampage', onStart: start }); }
+function title() { K.card({ art: { src: '../art/city-smash.jpg', w: 600, h: 600, band: [0.03, 0.6] }, title: 'CITY SMASH', text: '◀ ▶ walk. Walk into a tower and press ▲ ▼ to climb it. PUNCH smashes windows, soldiers, tanks and choppers. JUMP leaps. Punch the people waving from the windows to grab a snack and heal, and stomp the ones running in the street. Watch out for Kong-a-Long, the giant ape who wrecks the city too, and punch him if he gets in your way. Knock down every tower to wreck the city!', best: best ? 'BEST ' + best : '', button: 'Rampage', onStart: start }); }
 function start() { score = 0; apeScore = 0; hp = 100; city = 1; buildCity(); state = 'play'; }
 const PAL = [['#5a6a8a', '#3a4868'], ['#8a5a4a', '#6a3a2c'], ['#6a7a5a', '#4a5a3a'], ['#8a7a5a', '#6a5a3a'], ['#6a5a8a', '#4a3a6a'], ['#4a7a7a', '#2a5a5a']];
 function buildCity() {

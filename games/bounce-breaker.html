@@ -30,7 +30,7 @@ const LAYOUTS = [
 ];
 const COLORS = ['#fff', '#ff5a5a', '#ffb24a', '#ffe94a', '#5aff7a', '#4ad8ff', '#7a7aff', '#ff5ac8', '#c0c0c0', '#ffd700'];
 let state = 'title', score, lives, round, pad, balls, bricks, caps, lasers, power, powerT, best = K.best('bouncebreaker'), stuck, parts;
-function title() { K.card({ title: 'BOUNCE BREAKER', text: '◀ ▶ or drag to move the paddle. LAUNCH serves the ball. Catch falling capsules: W wide, L laser (LAUNCH fires), M multi-ball, S slow, C catch, + extra life. Silver bricks take 2 hits, gold ones never break.', best: best ? 'BEST ' + best : '', button: 'Play', onStart: start }); }
+function title() { K.card({ art: { src: '../art/bounce-breaker.jpg', w: 600, h: 600, band: [0.02, 0.6] }, title: 'BOUNCE BREAKER', text: '◀ ▶ or drag to move the paddle. LAUNCH serves the ball. Catch falling capsules: W wide, L laser (LAUNCH fires), M multi-ball, S slow, C catch, + extra life. Silver bricks take 2 hits, gold ones never break.', best: best ? 'BEST ' + best : '', button: 'Play', onStart: start }); }
 function start() { score = 0; lives = 3; round = 1; buildRound(); state = 'play'; }
 function buildRound() {
   arena(); bricks = []; const L = LAYOUTS[(round - 1) % LAYOUTS.length];

@@ -17,7 +17,7 @@ K.flex(320, H, w => { W = w; }, { maxW: 560 }); // phone on its side: the whole 
 K.hud(['you', 'round', 'cpu']);
 K.pad({ dpad: '4', buttons: [{ id: 'a', label: 'FIRE' }] });
 let state = 'title', me, cpu, shots, props, scoreMe, scoreCpu, round, msg, msgT, diff, best = K.best('sundown'), pauseT, parts;
-function title() { K.card({ title: 'SUNDOWN SHOWDOWN', text: 'Move your gunslinger with the joystick. FIRE shoots. Hold up or down while you fire to shoot at an angle: angled bullets bounce off the canyon walls, so you can hit him around the cactus and wagon. First to 10 hits wins the town!', best: best ? 'MOST WINS IN A ROW ' + best : '', button: 'Draw!', onStart: start }); }
+function title() { K.card({ art: { src: '../art/sundown-showdown.jpg', w: 600, h: 600, band: [0.02, 0.55] }, title: 'SUNDOWN SHOWDOWN', text: 'Move your gunslinger with the joystick. FIRE shoots. Hold up or down while you fire to shoot at an angle: angled bullets bounce off the canyon walls, so you can hit him around the cactus and wagon. First to 10 hits wins the town!', best: best ? 'MOST WINS IN A ROW ' + best : '', button: 'Draw!', onStart: start }); }
 let streak = 0;
 function start() { scoreMe = 0; scoreCpu = 0; round = 1; diff = Math.min(1, 0.6 + streak * 0.1); newRound(); state = 'play'; }
 function newRound() {

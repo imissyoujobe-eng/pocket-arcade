@@ -32,7 +32,7 @@ let state = 'title', w, p, ents, shots, eshots, fx, energy, maxE, missiles, has,
 // the MSL button is a third button; map X key to it as well
 addEventListener('keydown', e => { if (e.key === 'c' || e.key === 'C') K.press('x'); });
 addEventListener('keyup', e => { if (e.key === 'c' || e.key === 'C') K.release('x'); });
-function title() { K.card({ title: 'DEEP CORE', text: 'Explore the alien base. Pull down to kneel (and shoot the low critters), crawl under low ceilings, and tap JUMP again in the air to double jump. Shoot blue doors open. Find the roll orb, missiles (MSL, opens orange doors) and jump boots. Glowing save pads heal you. Destroy the creature at the core!', best: best ? 'BEST TIME ' + fmt(best) : '', button: 'Land', onStart: start }); }
+function title() { K.card({ art: { src: '../art/deep-core.jpg', w: 600, h: 600, band: [0.08, 0.7] }, title: 'DEEP CORE', text: 'Explore the alien base. Pull down to kneel (and shoot the low critters), crawl under low ceilings, and tap JUMP again in the air to double jump. Shoot blue doors open. Find the roll orb, missiles (MSL, opens orange doors) and jump boots. Glowing save pads heal you. Destroy the creature at the core!', best: best ? 'BEST TIME ' + fmt(best) : '', button: 'Land', onStart: start }); }
 function fmt(s) { return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); }
 function start() {
   w = P.world(WORLD.map(r => r)); P.SOLID = '#DR'; P.ONEWAY = '=';

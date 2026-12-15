@@ -46,7 +46,7 @@ const WORLDS = [
 ];
 
 let mid = false, state = 'title', wi, w, p, cam, ents, items, fx, score, coins, lives, timeLeft, power, deadT, winT, msg, msgT, best = K.best('pipehopper');
-function title() { K.card({ title: 'PIPE HOPPER', text: 'Run and jump through four worlds to the flag. Bonk ? blocks for coins and power berries. Stomp Grumps and kick Clunker shells. With a spark flower, RUN also throws fire. Hold a direction to break into a sprint.', best: best ? 'BEST ' + best : '', button: 'Let\'s hop', onStart: () => { wi = 0; mid = false; score = 0; coins = 0; lives = 3; power = 0; load(); state = 'play'; } }); }
+function title() { K.card({ art: { src: '../art/pipe-hopper.jpg', w: 600, h: 600, band: [0.02, 0.65] }, title: 'PIPE HOPPER', text: 'Run and jump through four worlds to the flag. Bonk ? blocks for coins and power berries. Stomp Grumps and kick Clunker shells. With a spark flower, RUN also throws fire. Hold a direction to break into a sprint.', best: best ? 'BEST ' + best : '', button: 'Let\'s hop', onStart: () => { wi = 0; mid = false; score = 0; coins = 0; lives = 3; power = 0; load(); state = 'play'; } }); }
 function load() {
   const W_ = WORLDS[wi];
   w = P.world(P.join(W_.chunks.map(k => CH[k])));

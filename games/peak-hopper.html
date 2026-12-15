@@ -32,7 +32,7 @@ const ROUND_COL = [
 let state = 'title', score, lives, level, round, cubes, P, mobs, discs, spawnT, freezeT, msg, msgT, deadT, clearT, best = K.best('peakhopper'), hissLure = null, stars = [];
 for (let i = 0; i < 140; i++) stars.push({ x: Math.random() * 1100, y: Math.random() * H * 0.6, s: Math.random() * 1.2 + 0.3, p: Math.random() * 6 });
 
-function title() { K.card({ title: 'PEAK HOPPER', text: 'Push the joystick (or tap) toward a corner to hop that way. Land on every cube to change its top to the target color shown up top. Dodge red balls and Hiss the snake. Green ball freezes everyone. Catch Smudge before he un-flips your cubes. Jump onto a spinning disc to fly back to the top. Hiss will follow you off the edge!', best: best ? 'BEST ' + best : '', button: 'Hop!', onStart: start }); }
+function title() { K.card({ art: { src: '../art/peak-hopper.jpg', w: 600, h: 600, band: [0.04, 0.6] }, title: 'PEAK HOPPER', text: 'Push the joystick (or tap) toward a corner to hop that way. Land on every cube to change its top to the target color shown up top. Dodge red balls and Hiss the snake. Green ball freezes everyone. Catch Smudge before he un-flips your cubes. Jump onto a spinning disc to fly back to the top. Hiss will follow you off the edge!', best: best ? 'BEST ' + best : '', button: 'Hop!', onStart: start }); }
 function start() { score = 0; lives = 3; level = 1; round = 1; newRound(); state = 'play'; hud(); }
 function hud() { K.set('score', score); K.set('level', 'LV ' + level + '-' + round); K.set('lives', '●'.repeat(Math.max(0, lives))); }
 function pal() { return ROUND_COL[(round - 1 + (level - 1)) % ROUND_COL.length]; }

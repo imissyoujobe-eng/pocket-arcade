@@ -22,7 +22,7 @@ K.pad({ dpad: '4', buttons: [{ id: 'flip', label: 'FLIP', top: true }, { id: 'ro
 
 let state = 'title', score, lives, zone, scroll, me, shots, bombs, air, ground, ebul, parts, spawnA, spawnG, fireCd, invul, boss, man = null, manCd = 0, trail = [], pops = [], best = K.best('aeroassault');
 const ROLL_T = 0.62, FLIP_T = 1.05;
-function title() { K.card({ title: 'AERO ASSAULT', text: 'Steer with the arrows (or drag). GUN hits flying enemies. BOMB drops on the ground target inside your crosshair: turrets, tanks and the fortress core at the end of every zone. FLIP loops the jet and ROLL does a barrel roll: bullets and planes can\'t touch you while you\'re mid-move.', best: best ? 'BEST ' + best : '', button: 'Launch', onStart: start }); }
+function title() { K.card({ art: { src: '../art/aero-assault.jpg', w: 600, h: 600, band: [0.03, 0.6] }, title: 'AERO ASSAULT', text: 'Steer with the arrows (or drag). GUN hits flying enemies. BOMB drops on the ground target inside your crosshair: turrets, tanks and the fortress core at the end of every zone. FLIP loops the jet and ROLL does a barrel roll: bullets and planes can\'t touch you while you\'re mid-move.', best: best ? 'BEST ' + best : '', button: 'Launch', onStart: start }); }
 function start() { score = 0; lives = 3; zone = 1; startZone(); state = 'play'; }
 function startZone() { scroll = 0; me = { x: W / 2, y: H - 50 }; shots = []; bombs = []; air = []; ground = []; ebul = []; parts = []; spawnA = 1; spawnG = 1.5; fireCd = 0; invul = 2; boss = null; man = null; manCd = 0; trail = []; pops = []; }
 function boom(x, y, c, n) { for (let i = 0; i < (n || 10); i++) parts.push({ x, y, vx: K.rnd(-70, 70), vy: K.rnd(-70, 70), t: K.rnd(0.3, 0.7), c }); }

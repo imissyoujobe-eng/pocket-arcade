@@ -1,7 +1,20 @@
 // Offline cache for Joystik Original Arcade (formerly Pocket Arcade). Bump VERSION whenever you add or change a game.
-const VERSION = "arcade-v97";
+const VERSION = "arcade-v98";
 const FILES = [
  "./",
+ "./art/aero-assault.jpg",
+ "./art/fortress-flight.jpg",
+ "./art/bounce-breaker.jpg",
+ "./art/city-smash.jpg",
+ "./art/sundown-showdown.jpg",
+ "./art/peak-hopper.jpg",
+ "./art/pipe-hopper.jpg",
+ "./art/hollow-crown.jpg",
+ "./art/kart-clash.jpg",
+ "./art/hyper-rail.jpg",
+ "./art/knockout-kid.jpg",
+ "./art/deep-core.jpg",
+ "./art/snow-siege.jpg",
  "./art/saucer-sweep.jpg",
  "./art/wing-knights.jpg",
  "./art/pot-drop.jpg",
