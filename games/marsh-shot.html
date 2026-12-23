@@ -535,5 +535,6 @@ setup(); place = PLACES[0]; buildPlace(); title();
 K.run(update, () => {});
 window.msDebug = () => ({ state, level, score, hearts, hits, quota, total, spawned, alive: targets.filter(t => !t.dead).length, weapon: WEAPONS[weapon].name, ammo: ammo[weapon], reloadT });
 </script>
+<script src="../lib/keyhelp.js"></script>
 </body>
 </html>

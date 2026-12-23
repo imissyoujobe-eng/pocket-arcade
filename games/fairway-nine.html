@@ -621,5 +621,6 @@ K.run(update, () => {});
 window.golfDebug = () => ({ state, phase, hole, strokes, club: CLUBS[club].n, lie, ball: { ...ball }, cup: green.cup, d: distToPin(), trees: trees.length, camMode, theta, power, cards: cards.slice(), msg });
 window.golfSet = o => { if (o.addr) { fitClub(); placeGolfer(); camMode = 'address'; eyeWorld(camPos); addrLook(camLook); fovNow = camera.aspect < 1 ? 76 : 60; } if (o.ball) Object.assign(ball, o.ball); if (o.aim != null) aimA = o.aim; if (o.club != null) club = o.club; if (o.lie) lie = o.lie; if (o.wind) wind = o.wind; if (o.hole != null) { hole = o.hole; loadHole(); } puttKey = ''; carryCache = {}; };
 </script>
+<script src="../lib/keyhelp.js"></script>
 </body>
 </html>

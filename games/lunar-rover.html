@@ -130,5 +130,6 @@ function draw(c, t) {
 { const _u = update; update = function (dt) { _u(dt); A.stepFx(dt); }; const _draw = draw; draw = function (c, t) { _draw(c, t); A.drawFx(c); A.vignette(c, W, H, 0.35); }; }
 start(); state = 'title'; title(); K.run(update, draw);
 </script>
+<script src="../lib/keyhelp.js"></script>
 </body>
 </html>

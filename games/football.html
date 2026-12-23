@@ -473,5 +473,6 @@ K.card({ title: 'FOOTBALL', art: { src: '../art/football.jpg', w: 600, h: 600 },
 K.run(update, draw);
 window.DB = { state: () => ({ state, clock, goals, view, ctrl: ctrl && { x: +ctrl.x.toFixed(1), z: +ctrl.z.toFixed(1), h: +ctrl.h.toFixed(2) }, ball: { x: +ball.x.toFixed(1), y: +ball.y.toFixed(2), z: +ball.z.toFixed(1), own: ball.owner ? ball.owner.team + '/' + ball.owner.i : null }, PR }), start: startMatch, step: (n, dt) => { for (let i = 0; i < n; i++) update(dt); }, view: v => { view = v; camSnap = true; }, P: () => P, ball: () => ball, shoot: c => shootBall(ctrl, c) };
 </script>
+<script src="../lib/keyhelp.js"></script>
 </body>
 </html>

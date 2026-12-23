@@ -315,5 +315,6 @@ function puffTrail(x, y, s) { if (Math.random() < 0.6) smoke.push({ x, y, r: s, 
 { const _draw = draw; draw = function (c, t) { _draw(c, t); A.vignette(c, W, H, 0.3); }; }
 start(); state = 'title'; title(); K.run(update, draw);
 </script>
+<script src="../lib/keyhelp.js"></script>
 </body>
 </html>

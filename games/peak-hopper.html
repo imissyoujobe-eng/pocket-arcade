@@ -335,5 +335,6 @@ function draw(c, t) {
 { const _u = update; update = function (dt) { if (P && P.hop) P.face = P.hop.dir; if (P && P.yikes > 0) P.yikes -= dt; _u(dt); }; }
 start(); state = 'title'; title(); K.run(update, draw);
 </script>
+<script src="../lib/keyhelp.js"></script>
 </body>
 </html>

@@ -23,6 +23,8 @@
 K.theme({ bg: '#07100a', ink: '#eaffe0', accent: '#8cff6a', accentInk: '#0a2006' });
 K.hud([]);
 // the buttons: one block of six big buttons, GUN MSL BOMB on top and ▲ ▼ FLR right under them (see the CSS below)
+// on a computer (no touch screen) the hints name the keys instead of the on-screen buttons
+const KB = () => !document.body.classList.contains('touch');
 K.pad({ dpad: '4', buttons: [
   { id: 'a', label: 'GUN' }, { id: 'msl', label: 'MSL' }, { id: 'bomb', label: 'BOMB' },
   { id: 'climb', label: '▲' }, { id: 'dive', label: '▼' }, { id: 'flr', label: 'FLR' }] });
@@ -535,7 +537,7 @@ function title() {
 }
 function brief() {
   state = 'brief'; M = MISSIONS[mi]; dropMissionObjs(); setSky(!!M.dusk); setAttractHeli(); smokeSite = SITES[M.lz];
-  K.card({ title: 'MISSION ' + (mi + 1) + ': ' + M.name, text: M.text + ' Flying the ' + HELIS[heliId].name + ' (room for ' + HELIS[heliId].seats + ').', best: '▲ climb · ▼ descend · stick to fly · drag to look', button: 'Start engines', onStart: startMission });
+  K.card({ title: 'MISSION ' + (mi + 1) + ': ' + M.name, text: M.text + ' Flying the ' + HELIS[heliId].name + ' (room for ' + HELIS[heliId].seats + ').', best: KB() ? 'Q climb · E descend · arrows fly · Space gun · drag to look' : '▲ climb · ▼ descend · stick to fly · drag to look', button: 'Start engines', onStart: startMission });
 }
 
 // ---------------------------------------------------------------- a mission
@@ -548,7 +550,7 @@ function startMission() {
   head.yaw = 0; head.pitch = -0.08; head.idle = 0;
   phase = 'pad'; aboard = 0; remaining = M.people; rescued = 0; rearmT = 0; ambushed = false; helosOut = 0; clock = 0; tuned = false; perfT = 0; perfN = 0;
   placeEnemies(M); placePeople(S, remaining); smokeSite = S;
-  state = 'fly'; banner('MISSION ' + (mi + 1) + ': ' + M.name, 'Engines starting… then hold ▲ to lift off', 3.2);
+  state = 'fly'; banner('MISSION ' + (mi + 1) + ': ' + M.name, 'Engines starting… then hold ' + (KB() ? 'Q' : '▲') + ' to lift off', 3.2);
 }
 function spotsFor(si, n, pick) {
   const c = SPOTS.filter(s => s.si === si && !s.used); c.sort(pick);
@@ -1272,7 +1274,7 @@ function drawHUD() {
   c.strokeStyle = DIM; c.lineWidth = 1.5; c.strokeRect(cx - 70, wy + 12, 140, 7); c.fillStyle = ap < 0.35 ? REDC : ap < 0.6 ? AMBER : GRN; c.fillRect(cx - 69, wy + 13, 138 * c01(ap), 5);
   if (ap < 0.35 && Math.floor(clock * 3) % 2) txt(c, 'LOW ARMOR — LAND AT THE FIREBASE', cx, wy - 18, REDC, 'center', 12, 700);
   if (P.rpm < 0.97) txt(c, 'ROTOR ' + Math.round(P.rpm * 100) + '%', cx, cy - 70, AMBER, 'center', 14, 700);
-  else if (P.landed && (phase === 'pad' || phase === 'loaded')) txt(c, 'HOLD ▲ TO LIFT OFF', cx, cy - 70, AMBER, 'center', 15, 800);
+  else if (P.landed && (phase === 'pad' || phase === 'loaded')) txt(c, KB() ? 'HOLD Q TO LIFT OFF' : 'HOLD ▲ TO LIFT OFF', cx, cy - 70, AMBER, 'center', 15, 800);
   // banners and warnings
   if (msgT > 0) { c.globalAlpha = c01(msgT * 2); const by = land ? H * 0.22 : H * 0.3; txt(c, msg, cx, by, '#ffffff', 'center', 22, 800); if (msg2) txt(c, msg2, cx, by + 24, GRN, 'center', 13); c.globalAlpha = 1; }
   if (warnT > 0 && Math.floor(clock * 6) % 2) txt(c, warnTxt, cx, cy + 70, REDC, 'center', 15, 800);
@@ -1322,5 +1324,6 @@ setup();
 title();
 K.run(update, draw);
 </script>
+<script src="../lib/keyhelp.js"></script>
 </body>
 </html>

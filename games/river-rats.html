@@ -772,5 +772,6 @@ setup(); title();
 K.run(update, draw);
 window.DB = DB; DB.state = () => ({ state, z: Math.round(P.z), x: +P.x.toFixed(1), hull: P.hull, boats, score, enemies: enemies.filter(e => !e.dead).length, lock: P.lock && P.lock.type, rkts: P.rkts, L: RV.L });
 </script>
+<script src="../lib/keyhelp.js"></script>
 </body>
 </html>

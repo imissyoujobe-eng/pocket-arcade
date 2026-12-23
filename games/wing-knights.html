@@ -238,5 +238,6 @@ drawRider = A.ink(drawRider);
 Roster.offer({ classic: 'Knight', thumb: (g, w, h, t) => { g.save(); g.translate(15, 47); g.scale(0.66, 0.66); drawRider(g, { x: 0, y: 0, face: 1, spawn: 0, inv: 0, ground: true, vx: 0, wing: 0 }, '#ffd84a', '#d0d8e8', '#ffcc33', t); g.restore(); } });
 start(); state = 'title'; title(); K.run(update, draw);
 </script>
+<script src="../lib/keyhelp.js"></script>
 </body>
 </html>

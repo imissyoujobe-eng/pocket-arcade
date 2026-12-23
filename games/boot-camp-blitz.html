@@ -475,5 +475,6 @@ setup(); TH = THEMES[0]; startStage(); state = 'title'; if (P) P.mesh.visible = 
 K.run(update, () => {});
 window.bcbDebug = () => ({ state, stage, score, lives, nadesLeft, P: P && { x: P.x, z: P.z, dead: !!P.dead, inv: P.inv }, foes: foes.filter(f => !f.dead).length, objs: objs.length, goal: GOAL, target: target && (target.t || 'foe') });
 </script>
+<script src="../lib/keyhelp.js"></script>
 </body>
 </html>

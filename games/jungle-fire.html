@@ -449,5 +449,6 @@ drawTank = inkFast(drawTank, (c, tk) => ({ x: tk.x - 30, y: tk.y - 30, w: tk.w +
 { const _draw = draw; draw = function (c, t) { _draw(c, t); if (w) { const L = ART[si] || ART[0]; A.ambient(c, VW, VH, t, L.amb, 16); A.vignette(c, VW, VH, L.vig == null ? 0.3 : L.vig); } }; }
 K.run(update, draw);
 </script>
+<script src="../lib/keyhelp.js"></script>
 </body>
 </html>

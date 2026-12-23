@@ -322,5 +322,6 @@ ninja = spriteInk(ninja, 80, 72, 36, 40, 1); ninjaBall = spriteInk(ninjaBall, 56
 Roster.offer({ classic: 'Ninja', thumb: (g, W, H, t) => { g.save(); g.scale(1.25, 1.25); ninja(g, 18 / 1.25 - 5, 49 / 1.25 - 18, 1, t, 'me', false, false, false); g.restore(); } });
 newGame(); state = 'title'; title(); K.run(update, draw);
 </script>
+<script src="../lib/keyhelp.js"></script>
 </body>
 </html>
