@@ -1,5 +1,5 @@
 // Offline cache for Joystik Original Arcade (formerly Pocket Arcade). Bump VERSION whenever you add or change a game.
-const VERSION = "arcade-v100";
+const VERSION = "arcade-v101";
 const FILES = [
  "./",
  "./art/aero-assault.jpg",
@@ -187,6 +187,8 @@ const FILES = [
  "./lib/brawl.js",
  "./lib/chess-engine.js",
  "./lib/fit.js",
+ "./lib/golf-course.js",
+ "./lib/golf-land.js",
  "./lib/joy.js",
  "./lib/keyhelp.js",
  "./lib/kit.js",
