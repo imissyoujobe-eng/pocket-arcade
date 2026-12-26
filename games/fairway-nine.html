@@ -9,6 +9,8 @@
 <script src="../lib/kit.js"></script>
 <script src="../lib/art.js"></script>
 <script src="../lib/three.min.js"></script>
+<script src="../lib/golf-course.js"></script>
+<script src="../lib/golf-land.js"></script>
 <script>
 // Fairway Nine: nine holes of 3D golf through your own eyes. Stand behind the ball to line up the shot, then step up
 // and look down at it: your hands on the grip, the club behind the ball, your shoes. Hold SWING for the backswing and
@@ -19,20 +21,11 @@ K.hud(['hole', 'strokes', 'total']);
 K.pad({ dpad: 'lr', buttons: [{ id: 'b', label: 'CLUB' }, { id: 'a', label: 'SWING' }] });
 if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); };
 
-// ---------- the course (meters; each hole runs from its tee toward +z) ----------
-// pts: fairway centerline, the green sits on the last point; fw: fairway width; hills [x, z, radius, height];
-// bunkers and ponds [x, z, rx, rz]; leaves: 0 summer, 1 autumn, 2 lush, 3 pine forest
-const HOLES = [
-  { par: 4, pts: [[0, 0], [2, 90], [14, 190], [30, 268], [36, 318]], fw: 42, hills: [[-45, 150, 45, 7], [60, 230, 35, 6], [12, 125, 30, -3], [44, 348, 30, 3]], bunkers: [[-14, 206, 8, 5], [34, 176, 6, 4], [22, 302, 6, 3.5], [53, 320, 4, 7]], ponds: [], leaves: 0 },
-  { par: 3, pts: [[0, 0], [0, 70], [4, 152]], fw: 26, hills: [[34, 118, 30, 5], [-30, 172, 26, 5], [2, 182, 22, 3]], bunkers: [[-13, 146, 5, 4], [19, 158, 6, 4]], ponds: [[2, 78, 32, 22]], leaves: 0 },
-  { par: 5, pts: [[0, 0], [-8, 120], [8, 240], [38, 335], [32, 420], [22, 470]], fw: 44, hills: [[-50, 180, 40, 9], [70, 300, 45, 7], [0, 380, 40, -5], [30, 476, 34, 3]], bunkers: [[22, 228, 8, 5], [-8, 346, 7, 5], [6, 466, 6, 4], [38, 482, 5, 4]], ponds: [[68, 250, 18, 28]], leaves: 1 },
-  { par: 4, pts: [[0, 0], [0, 110], [-18, 220], [-50, 300], [-62, 352]], fw: 38, hills: [[30, 160, 40, 7], [-30, 250, 30, 8], [-72, 334, 30, 4]], bunkers: [[-38, 232, 7, 5], [-46, 342, 5, 4], [-79, 356, 5, 5]], ponds: [[-72, 210, 18, 16]], leaves: 0 },
-  { par: 4, pts: [[0, 0], [4, 100], [-4, 200], [0, 298]], fw: 30, hills: [[0, 190, 45, 7], [-2, 306, 30, 5], [-40, 120, 30, 5], [40, 160, 30, 5]], bunkers: [[14, 150, 6, 4], [-15, 290, 5, 4], [17, 298, 5, 3]], ponds: [], leaves: 2 },
-  { par: 3, pts: [[0, 0], [0, 80], [-6, 168]], fw: 24, hills: [[0, 40, 40, 7], [-30, 140, 30, 3]], bunkers: [[-19, 164, 6, 5], [9, 179, 7, 4], [-2, 151, 6, 3]], ponds: [[25, 138, 15, 19]], leaves: 1 },
-  { par: 4, pts: [[0, 0], [6, 120], [10, 240], [0, 372]], fw: 40, hills: [[-40, 100, 40, 6], [50, 300, 40, 7], [0, 300, 30, 4]], bunkers: [[-14, 330, 6, 5], [14, 360, 6, 4], [24, 176, 7, 5]], ponds: [[8, 232, 50, 9]], leaves: 0 },
-  { par: 5, pts: [[0, 0], [20, 130], [10, 260], [-30, 380], [-36, 488]], fw: 44, hills: [[0, 200, 60, -8], [-60, 300, 40, 9], [40, 420, 40, 6], [-30, 505, 30, 3]], bunkers: [[30, 160, 8, 6], [-10, 400, 8, 5], [-51, 480, 6, 4], [-24, 499, 5, 4]], ponds: [], leaves: 3 },
-  { par: 4, pts: [[0, 0], [-6, 130], [6, 260], [12, 392]], fw: 38, hills: [[50, 200, 40, 7], [-40, 260, 40, 6], [20, 330, 30, 3]], bunkers: [[27, 384, 6, 5], [24, 250, 7, 5]], ponds: [[-24, 366, 15, 22], [-32, 180, 18, 16]], leaves: 0 }
-];
+// ---------- the course ----------
+// The holes are in lib/golf-course.js, in course yards. In here everything is meters and a hole runs from its tee toward
+// +z, with +x to the left. One course yard is 0.732 m, which fits the holes to how far these clubs hit.
+const { HOLES: LANDS, ORDER, waterEdge, treesOf, groundAt, heightAt } = GolfCourse, U = 0.732;
+const HOLES = ORDER.map(id => { const H = LANDS[id]; return { id, name: H.name, par: H.par, fw: H.width * U, pts: H.line.map(p => [-p[0] * U, p[1] * U]), H }; });
 const PAR = HOLES.reduce((a, h) => a + h.par, 0);
 // clubs: carry at full power (m), launch angle, lift, and how much of the forward speed survives the first bounce (backspin)
 const CLUBS = [
@@ -56,22 +49,10 @@ function hud() { K.set('hole', 'HOLE ' + (hole + 1) + '/9'); K.set('strokes', 'S
 function say(s, t) { msg = s; msgT = t || 1.6; }
 
 // ---------- terrain shape ----------
-let path = [], pathLen = 0, green, tee, ponds = [], bunkers = [], trees = [], S = [0, 0, 0, 0], treeGrid = new Map();
+let path = [], pathLen = 0, green, tee, bunkers = [], trees = [], treeGrid = new Map();
 const ellD = (x, z, e) => Math.sqrt(((x - e.x) / e.rx) ** 2 + ((z - e.z) / e.rz) ** 2);
 const sstep = (a, b, x) => { const t = K.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-function hRaw(x, z) {
-  let h = 2.4 * Math.sin(x * 0.019 + S[0]) * Math.cos(z * 0.016 + S[1]) + 3.2 * Math.sin((x * 0.6 + z) * 0.008 + S[2]) + 1.1 * Math.sin(z * 0.034 + x * 0.012 + S[3]);
-  for (const [cx, cz, r, hh] of hd.hills) { const d2 = ((x - cx) ** 2 + (z - cz) ** 2) / (r * r); if (d2 < 9) h += hh * Math.exp(-d2); }
-  return h;
-}
-function hAt(x, z) {
-  let h = hRaw(x, z);
-  const dg = ellD(x, z, green); if (dg < 2) { const plane = green.h0 + green.tx * (x - green.x) + green.tz * (z - green.z); h += (plane - h) * sstep(2, 1.05, dg); }
-  const dt = Math.hypot(x - tee.x, z - tee.z), tr = 10 + tee.lift * 2.5; if (dt < tr) h += (tee.h - h) * sstep(tr, 5.5, dt);
-  for (const b of bunkers) { const d = ellD(x, z, b); if (d < 1.25) h -= 0.6 * sstep(1.25, 0.7, d); }
-  for (const p of ponds) { const d = ellD(x, z, p); if (d < 1.35) h += (p.level - 1.5 - h) * sstep(1.35, 0.8, d); }
-  return h;
-}
+function hAt(x, z) { return heightAt(hd.id, -x / U, z / U) * U; }
 let NX = 0, NY = 1, NZ = 0;
 function slopeAt(x, z) { const e = 0.3, gx = (hAt(x + e, z) - hAt(x - e, z)) / (2 * e), gz = (hAt(x, z + e) - hAt(x, z - e)) / (2 * e), L = Math.sqrt(gx * gx + 1 + gz * gz); NX = -gx / L; NY = 1 / L; NZ = -gz / L; }
 function pathInfo(x, z) {
@@ -80,23 +61,14 @@ function pathInfo(x, z) {
   return { d: Math.sqrt(best), along };
 }
 function pointAlong(s) { let acc = 0; for (let i = 0; i < path.length - 1; i++) { const a = path[i], b = path[i + 1]; if (acc + a.L >= s) { const f = (s - acc) / a.L; return { x: a.x + (b.x - a.x) * f, z: a.z + (b.z - a.z) * f }; } acc += a.L; } return path[path.length - 1]; }
-// the fairway gets wider and narrower as it goes
-function fwAt(s) { return hd.fw * (0.9 + 0.16 * Math.sin(s * 0.023 + S[0]) + 0.07 * Math.sin(s * 0.061 + S[1])); }
-function surface(x, z, pi) {
-  for (const p of ponds) if (ellD(x, z, p) < 1.35 && hAt(x, z) < p.level) return 'water';
-  if (ellD(x, z, green) < 1) return 'green';
-  for (const b of bunkers) if (ellD(x, z, b) < 0.95) return 'sand';
-  if (Math.hypot(x - tee.x, z - tee.z) < 5) return 'tee';
-  pi = pi || pathInfo(x, z);
-  if (pi.d < fwAt(pi.along) / 2 && pi.along < pathLen - 6) return 'fair';
-  if (ellD(x, z, green) < 1.45) return 'fringe';
-  if (pi.d > hd.fw / 2 + 62) return 'oob';
-  return 'rough';
-}
+const KIND = { fairway: 'fair', trees: 'rough', out: 'oob' };
+function surface(x, z) { const g = groundAt(hd.id, -x / U, z / U); return KIND[g] || g; }
+// meters to the nearest water, negative in it
+function toWater(x, z) { let d = 1e9; (hd.H.water || []).forEach((w, i) => { d = Math.min(d, waterEdge(hd.id, i, -x / U, z / U) * U); }); return d; }
 function distToPin() { return Math.hypot(green.cup.x - ball.x, green.cup.z - ball.z); }
 
 // ---------- three.js ----------
-let renderer, scene, camera, stageEl, hudC, hc, skyG, terrain = null, outer = null, waters = [], scenery = [], flag, cupM, ballM, shadowM, teePeg, trailM, golfer, swingG, partMesh, GEO = {}, MAT = {};
+let renderer, scene, camera, stageEl, hudC, hc, skyG, land3 = null, simple = false, sharp = 1, slowN = 0, lastT = 0, terrain = null, outer = null, scenery = [], flag, cupM, ballM, shadowM, teePeg, trailM, golfer, swingG, partMesh, GEO = {}, MAT = {};
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), eyeAtHit = new THREE.Vector3(), chaseDir = new THREE.Vector3(0, 0, 1), tA = new THREE.Vector3(), tB = new THREE.Vector3(), tC = new THREE.Vector3(), PV = new THREE.Vector3();
 const SWING_AXIS = new THREE.Vector3(0, -0.28, -0.96).normalize();
 let needRelease = false, camMode = 'aim', dragX = null, fovNow = 60, fadeT = 0, insetR = 0, padT = 0;
@@ -104,20 +76,27 @@ let needRelease = false, camMode = 'aim', dragX = null, fovNow = 60, fadeT = 0, 
 function measurePad() { const kp = document.getElementById('kp'), st = stageEl.getBoundingClientRect(); let minL = 1e9; if (kp) kp.querySelectorAll('button').forEach(b => { const r = b.getBoundingClientRect(); if (r.width && r.top < st.bottom && r.bottom > st.top && r.left < st.right && r.right > st.left) minL = Math.min(minL, r.left); }); insetR = minL < 1e9 ? Math.max(0, st.right - minL + 8) : 0; }
 function setup() {
   stageEl = document.getElementById('ks'); const kc = stageEl.querySelector('canvas'); if (kc) kc.style.display = 'none';
-  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  // The land is drawn by lib/golf-land.js straight into the same picture, then three.js adds the flag, the ball and you.
+  // Phones that can't do that, or can't keep up, get the simple look: the same holes in plain colors.
+  const cv = document.createElement('canvas'), opt = { antialias: true, alpha: false, powerPreference: 'high-performance' }; let gl = null;
+  try { simple = sessionStorage.getItem('fairway9-simple') === '1'; } catch (e) {}
+  try { gl = cv.getContext('webgl', opt); } catch (e) {}
+  renderer = new THREE.WebGLRenderer(gl ? { canvas: cv, context: gl } : opt);
+  if (gl) try { renderer.resetState(); land3 = new GolfLand(cv, gl); renderer.resetState(); } catch (e) { land3 = null; }
+  if (!land3) simple = true;
   renderer.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none'; stageEl.style.position = 'relative'; stageEl.insertBefore(renderer.domElement, stageEl.firstChild);
   hudC = document.createElement('canvas'); hudC.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1'; stageEl.insertBefore(hudC, renderer.domElement.nextSibling); hc = hudC.getContext('2d');
-  scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(60, 1, 0.25, 5000);
-  scene.background = skyTexture(); scene.fog = new THREE.Fog(0xd8e9f4, 300, 1500);
+  scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(60, 1, 0.25, 6600);
   scene.add(new THREE.HemisphereLight(0xe6f3ff, 0x4f6e2c, 0.62)); const sun = new THREE.DirectionalLight(0xfff0d2, 0.78); sun.position.set(-0.45, 0.8, 0.4); scene.add(sun);
-  buildSky();
-  // shared shapes: tree crowns made of lumps, pine tiers, trunks, bushes, grass tufts, stakes
+  buildSky(); setLook();
+  document.addEventListener('visibilitychange', () => { lastT = 0; slowN = 0; });
+  // shared shapes: tree crowns made of lumps, pine tiers, trunks, bushes, grass tufts
   const ni = g => g.index ? g.toNonIndexed() : g, merge = geos => { let n = 0; geos.forEach(g => n += g.attributes.position.count); const pos = new Float32Array(n * 3); let o = 0; geos.forEach(g => { pos.set(g.attributes.position.array, o); o += g.attributes.position.array.length; }); const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(pos, 3)); out.computeVertexNormals(); return out; };
   GEO.crown = merge([[0, 0, 0, 1], [0.55, -0.2, 0.2, 0.75], [-0.5, -0.15, -0.25, 0.78], [0.1, 0.45, -0.1, 0.7], [-0.2, -0.25, 0.55, 0.65], [0.3, 0.1, -0.55, 0.62]].map(([x, y, z, r], i) => { const g = new THREE.IcosahedronGeometry(r, i < 2 ? 1 : 0); g.translate(x, y, z); return ni(g); }));
   GEO.pine = merge([[1, 0.5, 0.25], [0.78, 0.45, 0.47], [0.52, 0.42, 0.79]].map(([r, h, y]) => { const g = new THREE.ConeGeometry(r, h, 9); g.translate(0, y, 0); return ni(g); }));
   GEO.trunk = new THREE.CylinderGeometry(0.6, 1, 1, 7); GEO.trunk.translate(0, 0.5, 0);
-  GEO.bush = new THREE.IcosahedronGeometry(1, 1); GEO.tuft = new THREE.ConeGeometry(0.5, 1, 4, 1, true); GEO.tuft.translate(0, 0.5, 0); GEO.stake = new THREE.BoxGeometry(0.07, 1, 0.07); GEO.stake.translate(0, 0.5, 0);
-  MAT.white = new THREE.MeshLambertMaterial({ color: 0xffffff }); MAT.trunk = new THREE.MeshLambertMaterial({ color: 0x6a4a2a }); MAT.tuft = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+  GEO.bush = new THREE.IcosahedronGeometry(1, 1); GEO.tuft = new THREE.ConeGeometry(0.5, 1, 4, 1, true); GEO.tuft.translate(0, 0.5, 0);
+  MAT.trunk = new THREE.MeshLambertMaterial({ color: 0x6a4a2a }); MAT.tuft = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide });
   // the ball, its shadow, the tee peg, the flag and the cup
   ballM = new THREE.Mesh(new THREE.SphereGeometry(0.03, 16, 12), new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x3a3a3a })); scene.add(ballM);
   shadowM = new THREE.Mesh(new THREE.CircleGeometry(0.03, 14), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); shadowM.rotation.x = -Math.PI / 2; scene.add(shadowM);
@@ -134,7 +113,8 @@ function setup() {
   addEventListener('pointerup', () => { dragX = null; }); addEventListener('pointercancel', () => { dragX = null; });
   addEventListener('resize', fit); fit();
 }
-function fit() { const r = stageEl.getBoundingClientRect(), w = Math.max(100, r.width), h = Math.max(100, r.height); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); const d = Math.min(devicePixelRatio || 1, 2.5); hudC.width = w * d; hudC.height = h * d; hc.setTransform(d, 0, 0, d, 0, 0); hudC._w = w; hudC._h = h; measurePad(); }
+function setLook() { scene.background = simple ? skyTexture() : null; scene.fog = simple ? new THREE.Fog(0xd8e9f4, 300, 1500) : null; skyG.visible = simple; renderer.autoClear = simple; }
+function fit() { const r = stageEl.getBoundingClientRect(), w = Math.max(100, r.width), h = Math.max(100, r.height); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, simple ? 2 : 1.75) * sharp); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); const d = Math.min(devicePixelRatio || 1, 2.5); hudC.width = w * d; hudC.height = h * d; hc.setTransform(d, 0, 0, d, 0, 0); hudC._w = w; hudC._h = h; measurePad(); }
 function skyTexture() { const c = document.createElement('canvas'); c.width = 4; c.height = 256; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#3a7bd2'); g.addColorStop(0.5, '#86bdec'); g.addColorStop(1, '#e0edf6'); x.fillStyle = g; x.fillRect(0, 0, 4, 256); return new THREE.CanvasTexture(c); }
 // far mountains, nearer wooded hills, big clouds and the sun; this group moves to each hole
 function buildSky() {
@@ -221,68 +201,59 @@ function addrLook(out) { out.set(ballLocal.x * 0.6 + 0.03, 0.2, ballLocal.z * 0.
 
 // ---------- building a hole ----------
 function loadHole() {
-  hd = HOLES[hole]; strokes = 0; S = [A.hash(hole, 1) * 6, A.hash(hole, 2) * 6, A.hash(hole, 3) * 6, A.hash(hole, 4) * 6];
+  hd = HOLES[hole]; strokes = 0;
   const curve = new THREE.CatmullRomCurve3(hd.pts.map(p => new THREE.Vector3(p[0], 0, p[1])), false, 'centripetal');
   path = curve.getSpacedPoints(56).map(v => ({ x: v.x, z: v.z })); pathLen = 0;
   for (let i = 0; i < path.length - 1; i++) { path[i].L = Math.hypot(path[i + 1].x - path[i].x, path[i + 1].z - path[i].z) || 0.001; pathLen += path[i].L; }
-  const end = path[path.length - 1];
-  green = { x: end.x, z: end.z, rx: 15, rz: 13, h0: 0, tx: 0, tz: 0 }; tee = { x: path[0].x, z: path[0].z, h: 0, lift: hd.par === 3 ? 4 : 0.35 };
-  bunkers = hd.bunkers.map(b => ({ x: b[0], z: b[1], rx: b[2], rz: b[3] })); ponds = hd.ponds.map(p => ({ x: p[0], z: p[1], rx: p[2], rz: p[3], level: -99 }));
-  green.h0 = hRaw(green.x, green.z); const sa = A.hash(hole, 9) * 6.28, sl = 0.006 + A.hash(hole, 10) * 0.012; green.tx = Math.cos(sa) * sl; green.tz = Math.sin(sa) * sl;
-  tee.h = hRaw(tee.x, tee.z) + tee.lift;
-  // each pond's surface sits just below the lowest ground around its edge
-  ponds.forEach(p => { let m = 1e9; for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; m = Math.min(m, hRaw(p.x + Math.cos(a) * p.rx * 1.3, p.z + Math.sin(a) * p.rz * 1.3)); } p.level = m - 0.25; });
-  green.cup = { x: green.x + (Math.random() - 0.5) * 14, z: green.z + (Math.random() - 0.5) * 10 }; green.cup.y = hAt(green.cup.x, green.cup.z);
+  const [gx, gy, rx, ry] = hd.H.green; green = { x: -gx * U, z: gy * U, rx: rx * U, rz: ry * U }; tee = { x: path[0].x, z: path[0].z };
+  bunkers = hd.H.sand.map(b => ({ x: -b[0] * U, z: b[1] * U, rx: b[2] * U, rz: b[2] * U }));
+  const ca = Math.random() * 6.283, cr = Math.random() * 0.62; green.cup = { x: green.x + Math.cos(ca) * cr * green.rx, z: green.z + Math.sin(ca) * cr * green.rz }; green.cup.y = hAt(green.cup.x, green.cup.z);
   const wa = Math.random() * Math.PI * 2, ws = 0.8 + Math.random() * (2.2 + hole * 0.4); wind = { x: Math.cos(wa) * ws, z: Math.sin(wa) * ws };
-  planTrees(); buildTerrain(); buildScenery();
-  skyG.position.set(green.x / 2, 0, green.z / 2);
+  buildHole();
   flag.position.set(green.cup.x, green.cup.y, green.cup.z); cupM.position.set(green.cup.x, green.cup.y + 0.006, green.cup.z);
   ball = { x: tee.x, z: tee.z, y: hAt(tee.x, tee.z) + BR, vx: 0, vy: 0, vz: 0, mode: 'rest', onTee: true };
-  carryCache = {}; lie = 'tee'; autoClub(); autoAim(); phase = 'aim'; camMode = 'aim'; walkT = 1; power = 0; theta = 0; flightPts = []; trailM.visible = false; parts.length = 0;
+  carryCache = {}; lie = 'tee'; planShot(); phase = 'aim'; camMode = 'aim'; walkT = 1; power = 0; theta = 0; flightPts = []; trailM.visible = false; parts.length = 0;
   aimView(camPos, camLook); camera.position.copy(camPos); camera.lookAt(camLook); fovNow = camera.aspect < 1 ? 64 : 48;
-  say('HOLE ' + (hole + 1) + ' · PAR ' + hd.par + ' · ' + Math.round(distToPin() * YD) + ' YDS', 2.6); hud();
+  lastT = 0;
+  say(hd.name.toUpperCase() + ' · PAR ' + hd.par + ' · ' + Math.round(distToPin() * YD) + ' YDS', 2.6); hud();
 }
+function buildHole() {
+  scenery.forEach(m => { scene.remove(m); if (m.geometry && !Object.values(GEO).includes(m.geometry)) m.geometry.dispose(); if (m.material && !Object.values(MAT).includes(m.material)) m.material.dispose(); }); scenery = [];
+  if (land3 && !simple) { renderer.resetState(); land3.setHole(hd.id); renderer.resetState(); }
+  planTrees(); if (simple) { buildTerrain(); buildScenery(); skyG.position.set(green.x / 2, Math.min(hAt(tee.x, tee.z), hAt(green.x, green.z)), green.z / 2); }
+  buildMarkers();
+}
+// for phones that can't keep up: the same hole in the simple look, from the next frame on
+function goSimple() { simple = true; sharp = 1; try { sessionStorage.setItem('fairway9-simple', '1'); } catch (e) {} setLook(); fit(); buildHole(); }
 function treesNear(x, z) { const gx = Math.floor(x / 20), gz = Math.floor(z / 20), out = []; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const a = treeGrid.get((gx + i) * 4096 + gz + j); if (a) for (const t of a) out.push(t); } return out; }
-function addTree(x, z, n, scale) {
-  const big = (0.8 + A.hash(n, 7) * 0.7) * (scale || 1), pine = hd.leaves === 3 ? A.hash(n, 8) < 0.82 : A.hash(n, 8) < 0.16, h = (pine ? 13 : 9) * big + 3;
-  const t = { x, z, y: hAt(x, z), pine, h, r: 0.3 * big + 0.06, cr: (pine ? 3.1 : 4.5) * big, cy: h * 0.68, tint: A.hash(n, 9) };
-  trees.push(t); const key = Math.floor(x / 20) * 4096 + Math.floor(z / 20); if (!treeGrid.has(key)) treeGrid.set(key, []); treeGrid.get(key).push(t);
-}
+// The trees near the hole can be hit. With the full look, their size and kind are the ones that are drawn.
 function planTrees() {
-  trees = []; treeGrid = new Map(); let n = 0;
-  const ok = (x, z) => { if (ellD(x, z, green) < 1.75 || Math.hypot(x - tee.x, z - tee.z) < 16) return false; for (const p of ponds) if (ellD(x, z, p) < 1.5) return false; for (const b of bunkers) if (ellD(x, z, b) < 1.6) return false; const pi = pathInfo(x, z); return pi.d > fwAt(pi.along) / 2 + 7 && pi.d < hd.fw / 2 + 58; };
-  for (let s = -50; s < pathLen + 90; s += 7) {
-    const u = K.clamp(s / pathLen, 0, 1) * (path.length - 1), i = Math.min(path.length - 2, Math.floor(u)), a = path[i], b = path[i + 1], tx = (b.x - a.x) / a.L, tz = (b.z - a.z) / a.L, f = u - i;
-    let px = a.x + (b.x - a.x) * f, pz = a.z + (b.z - a.z) * f; const ext = s < 0 ? s : s > pathLen ? s - pathLen : 0; px += tx * ext; pz += tz * ext;
-    const fw = fwAt(K.clamp(s, 0, pathLen));
-    for (const side of [-1, 1]) for (let k = 0; k < 4; k++) {
-      n++; if (A.hash(n, hole * 7 + 3) < 0.36 + k * 0.08) continue;
-      const off = fw / 2 + 9 + k * 12 + A.hash(n, hole + 1) * 9, al = (A.hash(n, 6) - 0.5) * 6, x = px - tz * side * off + tx * al, z = pz + tx * side * off + tz * al;
-      if (ok(x, z)) addTree(x, z, n);
-    }
-    // a wall of trees behind the green and behind the tee
-    if (s > pathLen + 26 || s < -24) for (let k = -3; k <= 3; k++) { n++; if (A.hash(n, hole + 11) < 0.4) continue; const off = k * 11 + (A.hash(n, 12) - 0.5) * 6, x = px - tz * off, z = pz + tx * off; if (ellD(x, z, green) > 1.9 && Math.hypot(x - tee.x, z - tee.z) > 18) addTree(x, z, n, 1.1); }
-  }
+  trees = []; treeGrid = new Map(); const spots = treesOf(hd.id), drawn = simple ? null : land3.things;
+  spots.forEach(([px, py], i) => {
+    // kinds: 0 pine, 1 broad, 2 tall and slim, 5 palm. cr and ch: how wide and tall the leaves are from their middle, cy.
+    const g = drawn && drawn[i], kind = g ? g.kind : A.hash(i, hd.id + 8) < 0.4 ? 0 : 1, h = (g ? g.tall : 17 + A.hash(i, 7) * 5) * U, x = -px * U, z = py * U;
+    const [cr, cy, ch] = kind === 0 ? [0.25, 0.6, 0.4] : kind === 1 ? [0.31, 0.62, 0.3] : kind === 2 ? [0.13, 0.55, 0.38] : [0.24, 0.78, 0.1];
+    const t = { x, z, y: hAt(x, z), pine: kind === 0, h, r: 0.03 * h, cr: cr * h, cy: cy * h, ch: ch * h, tint: A.hash(i, 9) };
+    trees.push(t); const key = Math.floor(x / 20) * 4096 + Math.floor(z / 20); if (!treeGrid.has(key)) treeGrid.set(key, []); treeGrid.get(key).push(t);
+  });
 }
 function buildTerrain() {
   if (terrain) { scene.remove(terrain); terrain.geometry.dispose(); } if (outer) { scene.remove(outer); outer.geometry.dispose(); }
-  waters.forEach(w => { scene.remove(w); w.geometry.dispose(); }); waters = [];
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; path.forEach(p => { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); });
-  x0 -= 170; x1 += 170; z0 -= 130; z1 += 150; const step = 2.4, nx = Math.ceil((x1 - x0) / step), nz = Math.ceil((z1 - z0) / step);
+  x0 -= 94; x1 += 94; z0 -= 43; z1 += 94; const step = 2.4, nx = Math.ceil((x1 - x0) / step), nz = Math.ceil((z1 - z0) / step);
   const geo = new THREE.PlaneGeometry(x1 - x0, z1 - z0, nx, nz); geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position, col = new Float32Array(pos.count * 3), c = new THREE.Color(), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; let minH = 1e9;
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i) + cx, z = pos.getZ(i) + cz, h = hAt(x, z); pos.setXYZ(i, x, h, z);
-    const pi = pathInfo(x, z), s = surface(x, z, pi), n = A.hash(Math.floor(x * 0.8), Math.floor(z * 0.8));
+    const pi = pathInfo(x, z), s = surface(x, z), n = A.hash(Math.floor(x * 0.8), Math.floor(z * 0.8));
     if (s === 'green') c.set((Math.floor((x - z) / 2.6) & 1) ? 0x74d256 : 0x67c64b);
     else if (s === 'fringe') c.set(0x56aa3c);
     else if (s === 'sand') { c.set(0xe8d6a0); c.offsetHSL(0, 0, (n - 0.5) * 0.04); }
     else if (s === 'tee') c.set((Math.floor(z / 2) & 1) ? 0x6cc24e : 0x64b846);
-    else if (s === 'water') c.set(0x3a5a3a);
-    else if (s === 'fair') { c.set((Math.floor(pi.along / 9) & 1) ? 0x63b542 : 0x58a839); const e = pi.d / (fwAt(pi.along) / 2); if (e > 0.92) c.offsetHSL(0, 0, -0.03); }
+    else if (s === 'water') c.set(0x2b6cb4);
+    else if (s === 'fair') { c.set((Math.floor(pi.along / 9) & 1) ? 0x63b542 : 0x58a839); }
     else { c.set(0x417c2d); c.offsetHSL(0.01 * (n - 0.5), 0, -n * 0.05); if (pi.d > hd.fw / 2 + 36) c.offsetHSL(0, 0, -0.04); if (s === 'oob') c.offsetHSL(0, -0.05, -0.02); }
-    // muddy pond banks and soft shade under every tree
-    for (const p of ponds) { const d = ellD(x, z, p); if (d < 1.4 && s !== 'water' && h < p.level + 0.5) c.lerp(new THREE.Color(0x6a6a3a), 0.5); }
+    // soft shade under every tree
     for (const t of treesNear(x, z)) { const d = Math.hypot(x - t.x, z - t.z), R = t.cr * 1.15; if (d < R) c.multiplyScalar(0.7 + 0.3 * (d / R)); }
     col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
     minH = Math.min(minH, h);
@@ -293,32 +264,31 @@ function buildTerrain() {
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals(); geo.computeBoundingSphere();
   terrain = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true })); scene.add(terrain);
   const og = new THREE.PlaneGeometry(6000, 6000, 1, 1); og.rotateX(-Math.PI / 2); outer = new THREE.Mesh(og, new THREE.MeshLambertMaterial({ color: 0x3b7029 })); outer.position.set(cx, oy, cz); scene.add(outer);
-  ponds.forEach(p => { const w = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshPhongMaterial({ color: 0x2b6cb4, specular: 0xbfdcff, shininess: 70, transparent: true, opacity: 0.9, emissive: 0x06203a })); w.rotation.x = -Math.PI / 2; w.scale.set(p.rx * 1.36, p.rz * 1.36, 1); w.position.set(p.x, p.level, p.z); scene.add(w); waters.push(w); });
 }
-// trees, bushes, grass tufts, out-of-bounds stakes and tee markers
+// for the simple look: trees, bushes and grass tufts
 function buildScenery() {
-  scenery.forEach(m => { scene.remove(m); if (m.geometry && !Object.values(GEO).includes(m.geometry)) m.geometry.dispose(); if (m.material && !Object.values(MAT).includes(m.material)) m.material.dispose(); }); scenery = [];
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3(), c = new THREE.Color(), Y = new THREE.Vector3(0, 1, 0);
   const add = m => { m.frustumCulled = false; scene.add(m); scenery.push(m); return m; };
-  const PAL = [[0x3f8a2e, 0x2f7a26, 0x4f9a36, 0x5a9a2a], [0xd8862a, 0xc8502a, 0xe8b030, 0x6a9a2e], [0x3a8a2a, 0x2a6a20, 0x4a9a30, 0x5aa83a], [0x2f6a2a, 0x3a7a2e, 0x4a8a34, 0x2a5a26]][hd.leaves];
+  const PAL = [[0x3f8a2e, 0x2f7a26, 0x4f9a36, 0x5a9a2a], [0xd8862a, 0xc8502a, 0xe8b030, 0x6a9a2e], [0x3a8a2a, 0x2a6a20, 0x4a9a30, 0x5aa83a], [0x2f6a2a, 0x3a7a2e, 0x4a8a34, 0x2a5a26]][0];
   const broad = trees.filter(t => !t.pine), pines = trees.filter(t => t.pine);
   const trunk = add(new THREE.InstancedMesh(GEO.trunk, MAT.trunk, Math.max(1, trees.length)));
   trees.forEach((t, i) => { ps.set(t.x, t.y - 0.3, t.z); q.setFromAxisAngle(Y, t.tint * 6); sc.set(t.r, (t.pine ? t.h * 0.5 : t.cy) + 0.3, t.r); m4.compose(ps, q, sc); trunk.setMatrixAt(i, m4); });
   if (broad.length) { const cm = add(new THREE.InstancedMesh(GEO.crown, new THREE.MeshLambertMaterial({ color: 0xffffff }), broad.length)); broad.forEach((t, i) => { ps.set(t.x, t.y + t.cy, t.z); q.setFromAxisAngle(Y, t.tint * 6); sc.set(t.cr, t.cr * 0.85, t.cr); m4.compose(ps, q, sc); cm.setMatrixAt(i, m4); c.set(PAL[Math.floor(t.tint * 4) % 4]); c.offsetHSL(0, 0, (A.hash(t.x, t.z) - 0.5) * 0.06); cm.setColorAt(i, c); }); }
   if (pines.length) { const pm = add(new THREE.InstancedMesh(GEO.pine, new THREE.MeshLambertMaterial({ color: 0xffffff }), pines.length)); pines.forEach((t, i) => { ps.set(t.x, t.y + t.h * 0.12, t.z); q.setFromAxisAngle(Y, t.tint * 6); sc.set(t.cr, t.h * 0.88, t.cr); m4.compose(ps, q, sc); pm.setMatrixAt(i, m4); c.set([0x2a5a2a, 0x245020, 0x346a2c, 0x2e6430][Math.floor(t.tint * 4) % 4]); pm.setColorAt(i, c); }); }
-  // bushes and grass tufts in the rough, stakes along the out-of-bounds line
-  const bush = [], tufts = [], stakes = [];
+  // bushes and grass tufts in the rough
+  const bush = [], tufts = [];
   for (let i = 0; i < 2600; i++) {
     const s = A.hash(i, hole + 50) * (pathLen + 40) - 20, side = A.hash(i, hole + 51) < 0.5 ? -1 : 1, p = pointAlong(K.clamp(s, 0, pathLen)), q2 = pointAlong(K.clamp(s + 2, 0, pathLen)), L = Math.hypot(q2.x - p.x, q2.z - p.z) || 1, tx = (q2.x - p.x) / L, tz = (q2.z - p.z) / L;
-    const fw = fwAt(K.clamp(s, 0, pathLen)), off = fw / 2 + 1.5 + A.hash(i, hole + 52) * 42, x = p.x - tz * side * off, z = p.z + tx * side * off, sf = surface(x, z);
+    const fw = hd.fw, off = fw / 2 + 1.5 + A.hash(i, hole + 52) * 42, x = p.x - tz * side * off, z = p.z + tx * side * off, sf = surface(x, z);
     if (sf !== 'rough') continue;
     if (i % 9 === 0 && off > fw / 2 + 6) bush.push([x, z, 0.7 + A.hash(i, 53) * 1.1, A.hash(i, 54)]); else tufts.push([x, z, 0.12 + A.hash(i, 55) * 0.2, A.hash(i, 56)]);
   }
-  for (let s = 0; s < pathLen; s += 14) { const p = pointAlong(s), q2 = pointAlong(Math.min(pathLen, s + 2)), L = Math.hypot(q2.x - p.x, q2.z - p.z) || 1, tx = (q2.x - p.x) / L, tz = (q2.z - p.z) / L; for (const side of [-1, 1]) { const off = hd.fw / 2 + 62, x = p.x - tz * side * off, z = p.z + tx * side * off; if (pathInfo(x, z).d > hd.fw / 2 + 60) stakes.push([x, z]); } }
-  if (bush.length) { const bm = add(new THREE.InstancedMesh(GEO.bush, new THREE.MeshLambertMaterial({ color: 0xffffff }), bush.length)); bush.forEach(([x, z, r, t], i) => { ps.set(x, hAt(x, z) + r * 0.3, z); q.setFromAxisAngle(Y, t * 6); sc.set(r * 1.2, r * 0.75, r); m4.compose(ps, q, sc); bm.setMatrixAt(i, m4); c.set(hd.leaves === 1 && t > 0.6 ? 0xb8682a : 0x356f26); c.offsetHSL(0, 0, (t - 0.5) * 0.08); bm.setColorAt(i, c); }); }
+  if (bush.length) { const bm = add(new THREE.InstancedMesh(GEO.bush, new THREE.MeshLambertMaterial({ color: 0xffffff }), bush.length)); bush.forEach(([x, z, r, t], i) => { ps.set(x, hAt(x, z) + r * 0.3, z); q.setFromAxisAngle(Y, t * 6); sc.set(r * 1.2, r * 0.75, r); m4.compose(ps, q, sc); bm.setMatrixAt(i, m4); c.set(0x356f26); c.offsetHSL(0, 0, (t - 0.5) * 0.08); bm.setColorAt(i, c); }); }
   if (tufts.length) { const tm = add(new THREE.InstancedMesh(GEO.tuft, MAT.tuft, tufts.length)); tufts.forEach(([x, z, r, t], i) => { ps.set(x, hAt(x, z) - 0.02, z); q.setFromAxisAngle(Y, t * 6); sc.set(r * 0.9, r * 1.6, r * 0.9); m4.compose(ps, q, sc); tm.setMatrixAt(i, m4); c.setHSL(0.27 + t * 0.04, 0.45, 0.24 + t * 0.08); tm.setColorAt(i, c); }); }
-  if (stakes.length) { const sm = add(new THREE.InstancedMesh(GEO.stake, MAT.white, stakes.length)); stakes.forEach(([x, z], i) => { ps.set(x, hAt(x, z), z); q.identity(); sc.set(1, 1, 1); m4.compose(ps, q, sc); sm.setMatrixAt(i, m4); }); }
-  // tee markers: a pair of big colored balls either side of the tee
+}
+// tee markers: a pair of big colored balls either side of the tee
+function buildMarkers() {
+  const add = m => { m.frustumCulled = false; scene.add(m); scenery.push(m); return m; };
   const d0 = pointAlong(6), tx = (d0.x - tee.x) / 6, tz = (d0.z - tee.z) / 6, tm = new THREE.MeshLambertMaterial({ color: [0xe8202a, 0x2a6fdb, 0xf4f4f4, 0xffd23f][hole % 4] });
   for (const side of [-1, 1]) { const m = add(new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 9), tm)); const x = tee.x + tx * 1.2 - tz * side * 2.6, z = tee.z + tz * 1.2 + tx * side * 2.6; m.position.set(x, hAt(x, z) + 0.09, z); }
 }
@@ -333,17 +303,30 @@ function carryFor(ci, p) {
   const key = ci + lie + (p === 1 ? 'f' : p.toFixed(3)); if (carryCache[key] != null) return carryCache[key];
   return carryCache[key] = simCarry(CAL[ci] * Math.sqrt(Math.max(0.05, p)) * lieK(lie), C.loft * DEG * (lie === 'sand' ? 1.15 : 1), C.lift);
 }
-function setPuttRange() { const need = (distToPin() + 0.3) * 1.25; puttRange = PUTT_RANGES.find(r => r >= need) || PUTT_RANGES[PUTT_RANGES.length - 1]; puttKey = ''; }
-function autoClub() {
-  const d = distToPin();
-  if (lie === 'green') club = PUTTER;
-  else { club = 0; for (let i = 0; i < PUTTER; i++) if (carryFor(i, 1) >= d * 0.97) club = i; if (ball.onTee && hd.par > 3) club = 0; if (lie === 'fringe' && d < 16) club = PUTTER; }
-  setPuttRange();
+// how far a straight shot flies from here before it meets the ground, so uphill and downhill count (no wind, no trees)
+function reach(ci, p) {
+  const C = CLUBS[ci]; if (C.putt) return p * puttRange;
+  const key = 'r' + ci + lie + p.toFixed(2) + aimA.toFixed(2); if (carryCache[key] != null) return carryCache[key];
+  const v = CAL[ci] * Math.sqrt(Math.max(0.05, p)) * lieK(lie), a = C.loft * DEG * (lie === 'sand' ? 1.15 : 1), sx = Math.sin(aimA), sz = Math.cos(aimA), dt = 1 / 120;
+  let x = 0, y = ball.y, vx = v * Math.cos(a), vy = v * Math.sin(a), t = 0;
+  while (t < 20) { const sp = Math.hypot(vx, vy); vx += -DRAG * sp * vx * dt; vy += (-G - DRAG * sp * vy + LIFTK * C.lift * sp * sp * 0.5 * (vx / sp)) * dt; x += vx * dt; y += vy * dt; t += dt; if (t > 0.02 && y < hAt(ball.x + sx * x, ball.z + sz * x) + BR) break; }
+  return carryCache[key] = x;
 }
-function autoAim() {
-  const d = distToPin(); let tx = green.cup.x, tz = green.cup.z;
-  if (!CLUBS[club].putt && d > carryFor(club, 1) * 1.12) { const pi = pathInfo(ball.x, ball.z), p = pointAlong(Math.min(pathLen, pi.along + carryFor(club, 1) * 1.05)); tx = p.x; tz = p.z; }
-  aimA = Math.atan2(tx - ball.x, tz - ball.z);
+function setPuttRange() { const need = (distToPin() + 0.3) * 1.25; puttRange = PUTT_RANGES.find(r => r >= need) || PUTT_RANGES[PUTT_RANGES.length - 1]; puttKey = ''; }
+// Picks a club and a line. In reach of the pin: straight at it. Otherwise: whatever a full swing brings to rest farthest
+// along on level fairway, so it doesn't aim you into a hillside.
+function planShot() {
+  const d = distToPin(), at = (x, z) => { aimA = Math.atan2(x - ball.x, z - ball.z); };
+  setPuttRange(); at(green.cup.x, green.cup.z);
+  if (lie === 'green' || (lie === 'fringe' && d < 16)) { club = PUTTER; return; }
+  for (let i = PUTTER - 1; i >= 0; i--) if (reach(i, 1) >= d * 0.97 && reach(i, 0.92) > d * 0.8) { club = i; return; }
+  const along = pathInfo(ball.x, ball.z).along, spot = (i, p) => { const L = reach(i, p), x = ball.x + Math.sin(aimA) * L, z = ball.z + Math.cos(aimA) * L, s = surface(x, z); slopeAt(x, z); return { far: pathInfo(x, z).along, ok: NY > 0.955 && (s === 'fair' || s === 'fringe' || s === 'green') }; };
+  let best = -1, bi = 0, ba = aimA;
+  for (let s = 30; s < 280 && along + s < pathLen; s += 10) {
+    const p = pointAlong(along + s); at(p.x, p.z);
+    for (let i = 0; i < PUTTER; i++) { const a = spot(i, 1); if (a.far > best + 1 && a.ok && spot(i, 0.92).far > a.far - 25) { best = a.far; bi = i; ba = aimA; } }
+  }
+  club = bi; aimA = ba;
 }
 function hit() {
   const C = CLUBS[club]; shotClub = club; strokes++; hud(); needRelease = true;
@@ -379,7 +362,8 @@ function stepBall(dt) {
       lastDry = { x: ball.x, z: ball.z };
       slopeAt(ball.x, ball.z); const mu = SURF[s][2] * G, sp = Math.hypot(ball.vx, ball.vz);
       let ax = G * ROLLK * NX, az = G * ROLLK * NZ;
-      if (sp < 0.04) { if (Math.hypot(ax, az) < mu) { ball.vx = ball.vz = 0; ball.mode = 'rest'; return stopped(); } }
+      // grass holds a ball that has stopped on a slope, except on the green
+      if (sp < 0.04) { if (Math.hypot(ax, az) < mu * (s === 'green' ? 1 : 2)) { ball.vx = ball.vz = 0; ball.mode = 'rest'; return stopped(); } }
       else { ax -= mu * ball.vx / sp; az -= mu * ball.vz / sp; }
       ball.vx += ax * h; ball.vz += az * h; ball.x += ball.vx * h; ball.z += ball.vz * h; ball.y = hAt(ball.x, ball.z) + BR;
       // the cup: drop in if slow enough, otherwise lip out
@@ -398,13 +382,13 @@ function treeCheck(h) {
     if (dh < t.r + 0.05 && hy < (t.pine ? t.h * 0.5 : t.cy)) { const nx = dx / (dh || 1), nz = dz / (dh || 1), vn = ball.vx * nx + ball.vz * nz; if (vn < 0) { ball.vx -= 1.5 * vn * nx; ball.vz -= 1.5 * vn * nz; ball.vx *= 0.6; ball.vz *= 0.6; K.beep(240, 0.05, { type: 'square', vol: 0.05 }); say('OFF THE TREE!', 1.2); } continue; }
     let leaf = false;
     if (t.pine) { if (hy > t.h * 0.12 && hy < t.h) leaf = dh < t.cr * (1 - (hy - t.h * 0.12) / (t.h * 0.88)); }
-    else leaf = (dh / (t.cr * 1.15)) ** 2 + ((hy - t.cy) / (t.cr * 0.95)) ** 2 < 1;
+    else leaf = (dh / (t.cr * 1.15)) ** 2 + ((hy - t.cy) / t.ch) ** 2 < 1;
     if (leaf) inside = t;
   }
   if (inside && ball.inTree !== inside) {
     ball.inTree = inside; const k = 0.22 + Math.random() * 0.3;
     ball.vx = ball.vx * k + (Math.random() - 0.5) * 5; ball.vz = ball.vz * k + (Math.random() - 0.5) * 5; ball.vy = Math.min(ball.vy * k, 1.5);
-    burst(ball.x, ball.y, ball.z, 12, hd.leaves === 1 ? 0xd8862a : 0x3f8a2e, 2.5, 1.5, 0.06); K.noise(0.3, 0.18); say('IN THE TREES!', 1.4);
+    burst(ball.x, ball.y, ball.z, 12, 0x3f8a2e, 2.5, 1.5, 0.06); K.noise(0.3, 0.18); say('IN THE TREES!', 1.4);
   } else if (inside) { const k = Math.exp(-2.5 * h); ball.vx *= k; ball.vz *= k; }
   else ball.inTree = null;
 }
@@ -428,15 +412,20 @@ function land() {
   else ball.y += 0.005;
 }
 function splash() {
-  const p = ponds.reduce((b, q) => ellD(ball.x, ball.z, q) < ellD(ball.x, ball.z, b) ? q : b, ponds[0]);
-  ball.mode = 'sunk'; ball.y = p.level; strokes++; hud(); say('SPLASH! +1 STROKE', 2.2); K.noise(0.5, 0.3);
-  burst(ball.x, p.level, ball.z, 26, 0xd8f0ff, 2.6, 6.5, 0.07);
-  // drop beside the water where it went in
-  let x = lastDry.x, z = lastDry.z; const dx = x - p.x, dz = z - p.z, L = Math.hypot(dx, dz) || 1;
-  for (let i = 0; i < 90 && (surface(x, z) === 'water' || nearWater(x, z)); i++) { x += dx / L; z += dz / L; }
-  dropTo = { x, z }; settleT = 2.2; nextFrom = pickUpCheck() ? 'pickup' : '';
+  const wy = hAt(ball.x, ball.z);
+  ball.mode = 'sunk'; ball.y = wy; strokes++; hud(); say('SPLASH! +1 STROKE', 2.2); K.noise(0.5, 0.3);
+  burst(ball.x, wy, ball.z, 26, 0xd8f0ff, 2.6, 6.5, 0.07);
+  dropTo = dropSpot(lastDry.x, lastDry.z); settleT = 2.2; nextFrom = pickUpCheck() ? 'pickup' : '';
 }
-function nearWater(x, z) { for (const p of ponds) if (ellD(x, z, p) < 1.4 && hAt(x, z) < p.level + 0.3) return true; return false; }
+// the nearest dry, fairly level place to where the ball was last over land; if there is none close by, play again from the same spot
+function dropSpot(x0, z0) {
+  for (let r = 0; r < 45; r += 1.5) for (let i = 0, n = r ? 16 : 1; i < n; i++) {
+    const a = i / n * 6.283, x = x0 + Math.cos(a) * r, z = z0 + Math.sin(a) * r, s = surface(x, z);
+    if (s === 'water' || s === 'oob' || s === 'sand' || toWater(x, z) < 1.5) continue;
+    slopeAt(x, z); if (NY > 0.955 && !treesNear(x, z).some(t => Math.hypot(t.x - x, t.z - z) < 1.5)) return { x, z };
+  }
+  return { x: shotFrom.x, z: shotFrom.z };
+}
 function outOfBounds() { ball.mode = 'rest'; ball.vx = ball.vz = ball.vy = 0; strokes++; hud(); say('OUT OF BOUNDS! +1', 2.2); K.beep(200, 0.25, { type: 'sawtooth', to: 90, vol: 0.05 }); dropTo = { x: shotFrom.x, z: shotFrom.z }; settleT = 2.2; nextFrom = pickUpCheck() ? 'pickup' : ''; }
 function pickUpCheck() { return strokes >= hd.par * 2; }
 function stopped() {
@@ -461,7 +450,7 @@ function afterSettle() {
   // walk up to the ball (or to the drop spot) for the next shot
   if (dropTo) { ball.x = dropTo.x; ball.z = dropTo.z; dropTo = null; }
   ball.y = hAt(ball.x, ball.z) + BR; ball.vx = ball.vy = ball.vz = 0; ball.mode = 'rest';
-  lie = surface(ball.x, ball.z); carryCache = {}; autoClub(); autoAim(); phase = 'aim'; camMode = 'walk'; walkT = 0; power = 0; theta = 0; trailM.visible = false;
+  lie = surface(ball.x, ball.z); carryCache = {}; planShot(); phase = 'aim'; camMode = 'walk'; walkT = 0; power = 0; theta = 0; trailM.visible = false;
 }
 
 // ---------- particles: divots, sand, splashes, leaves ----------
@@ -516,6 +505,8 @@ function computePutt() {
 function aimView(pos, look) {
   const dx = Math.sin(aimA), dz = Math.cos(aimA), putt = club === PUTTER, back = putt ? 2.4 : 4.5, eye = putt ? 1.6 : 1.7;
   pos.set(ball.x - dx * back, 0, ball.z - dz * back); pos.y = Math.max(hAt(pos.x, pos.z), ball.y) + eye;
+  // on the tee you stand back and higher up, to see down the hole
+  if (ball.onTee) { const up = 6 + (hd.H.tower || 0) * U; pos.set(ball.x - dx * 9, 0, ball.z - dz * 9); pos.y = Math.max(ball.y + up, hAt(pos.x, pos.z) + 1.5); look.set(ball.x + dx * 60, ball.y - 9 - up * 0.2, ball.z + dz * 60); return; }
   const L = putt ? K.clamp(distToPin() * 0.5, 1.5, 6) : 40; look.set(ball.x + dx * L, 0, ball.z + dz * L); look.y = Math.min(hAt(look.x, look.z), pos.y - 1) + (putt ? 0 : 0.5);
 }
 function render(dt) {
@@ -551,8 +542,18 @@ function render(dt) {
   camera.position.copy(camPos); camera.lookAt(camLook);
   const fovT = camMode === 'address' || (camMode === 'follow' && golfer.visible) ? (camera.aspect < 1 ? 76 : 60) : (camera.aspect < 1 ? 64 : 48);
   fovNow += (fovT - fovNow) * (1 - Math.exp(-6 * dt)); camera.fov = fovNow; camera.near = near; camera.updateProjectionMatrix();
+  if (!simple) drawLand(t);
   renderer.render(scene, camera);
   drawHud();
+}
+
+function drawLand(t) {
+  // a phone that can't keep up gets a softer picture first, and then the simple look
+  const ft = t - lastT; if (lastT && ft < 3000 && state === 'play') { slowN = ft > 150 ? slowN + 6 : ft > 42 ? slowN + 1 : Math.max(0, slowN - 0.5); if (slowN > 20) { slowN = 0; if (sharp > 0.6) { sharp *= 0.77; land3.rich *= 0.5; fit(); } else { goSimple(); return; } } } lastT = t;
+  camera.updateMatrixWorld(); const h = 2 * Math.tan(camera.fov * DEG / 2), c = camera.position, e = camera.matrixWorld.elements, way = (i, k) => [-e[i] * k, e[i + 2] * k, e[i + 1] * k];
+  renderer.resetState();
+  land3.draw({ x: -c.x / U, y: c.z / U, z: c.y / U, right: way(0, 1), up: way(4, 1), ahead: way(8, -1) }, [h * camera.aspect, h], 0.5, t / 1000 % 3600, [-wind.x / 7, wind.z / 7], camera.near / U, camera.far / U);
+  renderer.resetState();
 }
 
 // ---------- HUD ----------
@@ -566,7 +567,7 @@ function drawHud() {
   if (phase === 'aim' && camMode === 'aim') {
     if (C.putt) { for (let i = 0; i < puttPts.length; i += 2) { const p = toScreen(puttPts[i], hAt(puttPts[i], puttPts[i + 1]) + 0.02, puttPts[i + 1]); if (!p) continue; c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.arc(p.x, p.y, 2.6, 0, 7); c.fill(); } }
     else {
-      const L = carryFor(club, 1), N = 26;
+      const L = reach(club, 1), N = 26;
       for (let i = 1; i <= N; i++) { const f = i / N, x = ball.x + Math.sin(aimA) * L * f, z = ball.z + Math.cos(aimA) * L * f, p = toScreen(x, hAt(x, z) + 0.15, z); if (!p) continue; c.fillStyle = 'rgba(255,255,255,' + (0.95 - f * 0.4) + ')'; c.beginPath(); c.arc(p.x, p.y, 4.2 - f * 2.4, 0, 7); c.fill(); }
       const x = ball.x + Math.sin(aimA) * L, z = ball.z + Math.cos(aimA) * L, p = toScreen(x, hAt(x, z) + 0.2, z); if (p) { c.strokeStyle = '#ffd23f'; c.lineWidth = 2.5; c.beginPath(); c.ellipse(p.x, p.y, 13, 5, 0, 0, 7); c.stroke(); }
     }
@@ -588,7 +589,7 @@ function drawHud() {
     const g = c.createLinearGradient(0, y + bh, 0, y); g.addColorStop(0, '#5ad65a'); g.addColorStop(0.75, '#ffd23f'); g.addColorStop(1, '#ff4a3a'); c.fillStyle = g; c.fillRect(x, y, 22, bh);
     for (let i = 1; i < 4; i++) { c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(x, y + bh * i / 4, 22, 1); }
     const ny = y + bh * (1 - power); c.fillStyle = '#fff'; c.fillRect(x - 6, ny - 2, 34, 4); txt('POWER', x + 11, y - 13, 7, '#fff', 'center');
-    const cy = K.clamp(ny, y + 8, y + bh - 8), dist = carryFor(club, Math.round(power * 50) / 50);
+    const cy = K.clamp(ny, y + 8, y + bh - 8), dist = reach(club, Math.round(power * 50) / 50);
     txt(C.putt ? Math.round(dist * FT) + ' FT' : Math.round(dist * YD) + ' YDS', x - 14, cy, 12, '#fff', 'right');
   }
   if (phase === 'aim' && camMode === 'aim') txt(C.putt ? '◀ ▶ READ THE LINE · HOLD SWING' : '◀ ▶ AIM · CLUB · HOLD SWING', w / 2, h - 18, 10, '#fff', 'center');
@@ -605,11 +606,11 @@ function miniMap(c, w) {
   ax -= 35; bx += 35; az -= 15; bz += 25; const sc = Math.min(mw / (bx - ax), mh / (bz - az)), ox = x0 + (mw - (bx - ax) * sc) / 2, X = x => ox + (bx - x) * sc, Y = z => y0 + mh - (z - az) * sc;
   box(x0 - 8, y0 - 8, mw + 16, mh + 16);
   c.strokeStyle = '#5cb83c'; c.lineWidth = Math.max(3, hd.fw * sc); c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); path.forEach((p, i) => i ? c.lineTo(X(p.x), Y(p.z)) : c.moveTo(X(p.x), Y(p.z))); c.stroke();
-  ponds.forEach(p => { c.fillStyle = '#3a8ad8'; c.beginPath(); c.ellipse(X(p.x), Y(p.z), p.rx * sc * 1.1, p.rz * sc * 1.1, 0, 0, 7); c.fill(); });
+  c.save(); c.beginPath(); c.rect(x0 - 8, y0 - 8, mw + 16, mh + 16); c.clip(); c.strokeStyle = '#3a8ad8'; (hd.H.water || []).forEach(q => { c.lineWidth = q.r * 2 * U * sc; c.beginPath(); q.line.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](X(-p[0] * U), Y(p[1] * U))); c.stroke(); }); c.restore();
   bunkers.forEach(b => { c.fillStyle = '#e8d6a0'; c.beginPath(); c.ellipse(X(b.x), Y(b.z), Math.max(1.3, b.rx * sc), Math.max(1.3, b.rz * sc), 0, 0, 7); c.fill(); });
   c.fillStyle = '#7ad85a'; c.beginPath(); c.ellipse(X(green.x), Y(green.z), green.rx * sc, green.rz * sc, 0, 0, 7); c.fill();
   c.fillStyle = '#e8202a'; c.fillRect(X(green.cup.x) - 1, Y(green.cup.z) - 6, 2, 6);
-  if (phase === 'aim' && !CLUBS[club].putt) { const L = carryFor(club, 1); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1; c.beginPath(); c.moveTo(X(ball.x), Y(ball.z)); c.lineTo(X(ball.x + Math.sin(aimA) * L), Y(ball.z + Math.cos(aimA) * L)); c.stroke(); }
+  if (phase === 'aim' && !CLUBS[club].putt) { const L = reach(club, 1); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1; c.beginPath(); c.moveTo(X(ball.x), Y(ball.z)); c.lineTo(X(ball.x + Math.sin(aimA) * L), Y(ball.z + Math.cos(aimA) * L)); c.stroke(); }
   c.fillStyle = '#fff'; c.beginPath(); c.arc(X(ball.x), Y(ball.z), 2.6, 0, 7); c.fill();
 }
 
